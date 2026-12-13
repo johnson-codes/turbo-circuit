@@ -43,7 +43,11 @@ const { sin, cos, PI, abs, min, max } = Math,
 await document.fonts.load('64px "Racing Sans One"')
 stadium()
 setupDifficulty()
-const racers = names.map((name, i) => ({ ...kart(i), name, i }))
+const racers = names.map((name, i) => ({
+  ...kart(i, { body: i % 3, tires: i % 3 }),
+  name,
+  i,
+}))
 const player = racers[0],
   props = []
 for (const [d, x] of [
@@ -98,7 +102,7 @@ function title() {
       x = [0, 0.2, -3, 4, -6, 6, -1, 3][i]
     root.visible = shade.visible = i < 2
     put(root, d, x)
-    if (!i) root.rotation.y -= 1.02
+    if (!i) root.rotation.y -= 1.17
     put(shade, d, x, 0.04)
   })
   const narrow = camera.aspect <= 1
@@ -109,15 +113,21 @@ function title() {
   camera.fov = narrow ? 59 : 40
   camera.updateProjectionMatrix()
   camera.position.copy(
-    point(3.42, 2.01, -6.55).lerp(
+    point(3.96, 2.22, -7.6).lerp(
       point(4.2, 2.3, -8.2),
       narrow ? 1 : clamp((1.55 - camera.aspect) * 1.9, 0, 1),
     ),
   )
+  const showroom = !narrow && !$('#garage').hidden
+  if (showroom) camera.position.lerp(player.root.position, -0.15)
   camera.lookAt(
     narrow
       ? point(0, 3.65, 0)
-      : point(camera.aspect * 1.12, 1.43, camera.aspect * 0.59),
+      : point(
+          camera.aspect * (showroom ? 1.46 : 1.12),
+          1.06,
+          camera.aspect * (showroom ? 0.76 : 0.59),
+        ),
   )
 }
 title()

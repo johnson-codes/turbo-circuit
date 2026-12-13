@@ -7,7 +7,7 @@ const mix = (a, b, t) => a + (b - a) * t
 const smooth = (t) => t * t * (3 - 2 * t)
 const jets = new T.Group()
 const light = new T.PointLight(0x60caff, 0, 4)
-light.position.set(0, 0.52, 2.03)
+light.position.set(0, 0.46, 2.83)
 jets.add(light)
 const nozzle = new T.CylinderGeometry(0.022, 0.163, 1, 16, 16, 1)
   .translate(0, 0.5, 0)
@@ -41,7 +41,7 @@ for (const side of [-1, 1]) {
  }`,
   })
   const flame = new T.Mesh(nozzle, material)
-  flame.position.set(0.55 * side, 0.49, 1.72)
+  flame.position.set(0.55 * side, 0.46, 2.51)
   jets.add(flame)
 }
 const streaks = document.createElement('canvas')
@@ -81,7 +81,7 @@ export function exhaust(r, dt, t, gas, boost, active) {
     flame.visible = length > 0.04
   }
   light.color.set(boost ? 0x4caaff : 0xff6c19)
-  light.intensity = length * 2.65
+  light.intensity = length * 0.55
   if (streaks.width !== innerWidth || streaks.height !== innerHeight) {
     streaks.width = innerWidth
     streaks.height = innerHeight

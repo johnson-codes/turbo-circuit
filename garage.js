@@ -15,8 +15,8 @@ const colors = [
 ]
 const options = {
   style: ['Goggles', 'Team cap', 'Headphones'],
-  body: ['Classic', 'Rally', 'Formula'],
-  tires: ['Slicks', 'Off-road', 'Whitewall'],
+  body: ['Spyder', 'GT Sport', 'Apex RS'],
+  tires: ['Alloy slicks', 'Bronze rain', 'Carbon low profile'],
 }
 const settings = { driver: 0, style: 0, body: 0, tires: 0, paint: 0 }
 const $ = (s) => document.querySelector(s)

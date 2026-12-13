@@ -1,7 +1,7 @@
 # Turbo Circuit
 
 [Play Turbo Circuit](https://johnson-codes.github.io/turbo-circuit/)
-Three laps, eight animal drivers and four climbs at Sunburst Stadium. Open the **Garage** to enter a race name (up to 20 characters) and choose a driver, preview their voice, change accessories, pick a kart and tires, and choose paint. Drag the kart to rotate it. Clear the field to use the character name. The race name is saved locally and appears on the HUD, in captions and in the results. Voice clips follow your selected driver. Vehicle choices are cosmetic and saved in this browser. Pick Afternoon, Overcast or Rain for the session. Rain reduces cornering grip.
+Three laps, eight animal drivers and four climbs at Sunburst Stadium. Open the **Garage** to enter a race name (up to 20 characters) and choose a driver, preview their voice, change accessories, pick a car and wheels, and choose paint. Drag the car to rotate it. Clear the field to use the character name. The race name is saved locally and appears on the HUD, in captions and in the results. Voice clips follow your selected driver. Vehicle choices are cosmetic and saved in this browser. Pick Afternoon, Overcast or Rain for the session. Rain reduces cornering grip.
 
 ## Run locally
 
@@ -25,13 +25,13 @@ Choose Easy, Medium or Hard on the start screen or in the Garage. Medium is the 
 | Esc or P | Pause / resume or skip the highlights |
 | Enter | Start from the title screen |
 
-The kart follows the course heading. Steer into bends to stay off the barriers. Tuck behind another racer for 1.5 seconds to charge a slipstream boost. Orange ramps launch the kart at speed. Choose your item by steering toward the purple drop, orange disc or blue shield. The three lanes rotate between rows. Each pickup disappears for four seconds when you or a rival takes it. The other lanes stay available. Use your held item before picking up another.
+The car follows the course heading. Steer into bends to stay off the barriers. Tuck behind another racer for 1.5 seconds to charge a slipstream boost. Orange ramps launch the car at speed. Choose your item by steering toward the purple drop, orange disc or blue shield. The three lanes rotate between rows. Each pickup disappears for four seconds when you or a rival takes it. The other lanes stay available. Use your held item before picking up another.
 
 - **Slick** drops an oil slick behind you for ten seconds or until it spins out a rival.
 - **Disc** automatically chases the nearest rival ahead. In first place it targets the closest pursuer.
 - **Dash** gives a 1.05-second turbo and three seconds of shielding.
 
-Hard barrier impacts and high-speed crate collisions trigger a slow-motion rollover. The kart recovers automatically. Ordinary scrapes slow you down. Use a shield or turbo to stay protected.
+Hard barrier impacts and high-speed crate collisions trigger a slow-motion rollover. The car recovers automatically. Ordinary scrapes slow you down. Use a shield or turbo to stay protected.
 
 Standings freeze when you cross the line, with remaining distances for racers still on track. Up to three slow-motion highlights play automatically. Use Results to skip, or Highlights on the results screen to replay them. The replay is stored in memory until you leave the results or start a new race.
 

@@ -1,3 +1,4 @@
+import { sportsCar } from './sports.js'
 import { rigFace } from './expression.js'
 import { atmosphere, grove } from './environment.js'
 export let weatherFrame
@@ -178,137 +179,18 @@ export function kart(n, { paint = n, body = 0, tires = 0, style = 0 } = {}) {
   }
   for (let j = -3; j <= 3; j++)
     box(p, 0x20232a, 0, 0.118, j * 0.22, 0.46, 0.05, 0.087)
-  const wheels = []
-  const tire = 0x151829
-  box(p, navy, 0, 0.35, 0, 1.72, 0.35, 2.64, 0.15)
-  box(p, c, 0, 0.61, 0.02, 1.67, 0.58, 2.51, 0.22)
-  box(p, c, 0, 0.69, -0.98, 1.3, 0.54, 1.13, 0.23)
-  box(p, white, 0, 0.71, -0.99, 0.34, 0.54, 1.14, 0.08)
-  box(p, navy, 0, 0.31, -1.55, 2.05, 0.24, 0.31, 0.105)
-  box(p, c, 0, 0.46, -1.55, 2.13, 0.17, 0.33, 0.08)
-  box(p, navy, 0, 0.58, -1.57, 0.68, 0.21, 0.07, 0.03)
-  if (body === 1) {
-    // Rally body with a raised hood, roof lights and broad wheel arches.
-    box(p, c, 0, 0.83, -1.03, 1.93, 0.57, 1.03, 0.14)
-    box(p, navy, 0, 0.89, -1.55, 1.42, 0.34, 0.09, 0.04)
-    for (let j = -3; j <= 3; j++)
-      box(p, 0xb1c5cc, j * 0.18, 0.88, -1.605, 0.068, 0.25, 0.04)
-    for (const s of [-1, 1]) {
-      for (const z of [-0.92, 0.94])
-        box(p, c, s * 0.995, 1.025, z, 0.66, 0.185, 1.16, 0.08)
-      for (let j = 0; j < 2; j++) {
-        const x = s * (0.31 + j * 0.43)
-        tube(p, navy, x, 1.2, -1.26, 0.184, 0.21).rotation.x = PI / 2
-        tube(p, 0xffef91, x, 1.2, -1.375, 0.135, 0.023).rotation.x = PI / 2
-      }
-      box(p, navy, s * 0.88, 0.7, 1.21, 0.16, 1.15, 0.15)
-    }
-    box(p, c, 0, 0.97, 1.28, 1.95, 0.46, 0.28, 0.085)
-  }
-  if (body === 2) {
-    // Aero kit: double front wing, split side pods and high rear wing.
-    box(p, navy, 0, 0.235, -1.825, 2.56, 0.095, 0.46, 0.035)
-    box(p, c, 0, 0.38, -1.847, 2.43, 0.085, 0.24, 0.035)
-    box(p, c, 0, 0.61, -1.475, 0.52, 0.43, 1.29, 0.14).rotation.x = -0.32
-    box(p, white, 0, 0.71, -1.455, 0.17, 0.285, 1.29, 0.075).rotation.x = -0.32
-    for (const s of [-1, 1]) {
-      box(p, c, s * 1.21, 0.407, -1.83, 0.124, 0.435, 0.54, 0.052)
-      box(p, navy, s * 0.62, 1.21, 1.17, 0.175, 0.786, 0.12)
-      box(p, c, s * 1.193, 1.54, 1.21, 0.113, 0.47, 0.63, 0.03)
-      box(p, navy, s * 1.09, 0.645, 0, 0.38, 0.32, 0.8, 0.1)
-    }
-    box(p, c, 0, 1.59, 1.23, 2.41, 0.159, 0.51, 0.045)
-  }
-  for (const s of [-1, 1]) {
-    for (const z of [-0.92, 0.94]) {
-      const wheel = group(root)
-      const x = s * 0.99
-      const rubber = tube(wheel, tire, x, 0.43, z, 0.43, 0.48)
-      if (tires === 1) {
-        for (let j = 0; j < 16; j++) {
-          const a = (j * tau) / 16
-          box(
-            wheel,
-            0x282832,
-            x,
-            0.43 + 0.435 * cos(a),
-            z + 0.435 * sin(a),
-            0.56,
-            0.09,
-            0.115,
-          ).rotation.x = a
-        }
-        tube(wheel, 0xffae09, s * 1.239, 0.43, z, 0.36, 0.028).rotation.z =
-          PI / 2
-      }
-      if (tires === 2) {
-        tube(wheel, white, s * 1.23, 0.43, z, 0.398, 0.038).rotation.z = PI / 2
-        for (let j = 0; j < 6; j++) {
-          const a = (j * tau) / 6
-          box(
-            wheel,
-            white,
-            s * 1.29,
-            0.43 + 0.17 * cos(a),
-            z + 0.17 * sin(a),
-            0.022,
-            0.22,
-            0.042,
-          ).rotation.x = a
-        }
-      }
-      rubber.rotation.z = PI / 2
-      for (const [r, a, col] of [
-        [0.365, 1.218, 0x303550],
-        [0.29, 1.252, tires === 1 ? navy : c],
-        [0.21, 1.257, navy],
-        [0.126, 1.294, tires === 2 ? c : 0xffd22b],
-      ]) {
-        tube(wheel, col, s * a, 0.43, z, r, 0.04).rotation.z = PI / 2
-      }
-      for (let j = 0; j < 12; j++) {
-        const a = (j * tau) / 12
-        box(
-          wheel,
-          0x232638,
-          x,
-          0.43 + 0.425 * cos(a),
-          z + 0.425 * sin(a),
-          0.45,
-          0.016,
-          0.045,
-        ).rotation.x = a
-      }
-      const rim = bake(wheel)
-      rim.position.set(-x, -0.43, -z)
-      wheel.position.set(x, 0.43, z)
-      wheels.push(wheel)
-    }
-    box(p, navy, s * 0.65, 0.655, -1.438, 0.55, 0.31, 0.24, 0.11).rotation.z =
-      s * 0.13
-    box(p, 0xfff8bc, s * 0.65, 0.68, -1.54, 0.42, 0.19, 0.12, 0.06).rotation.z =
-      s * 0.13
-    box(p, c, s * 0.92, 0.51, 0, 0.46, 0.43, 1.12, 0.14)
-    box(p, white, s * 1.15, 0.54, 0, 0.03, 0.11, 0.78)
-    box(p, navy, s * 0.56, 0.97, 1.08, 0.1, 0.58, 0.11)
-    for (const [z, radius, depth, metal] of [
-      [1.35, 0.224, 0.49, 0x252a31],
-      [1.55, 0.212, 0.27, 0x787f89],
-      [1.635, 0.223, 0.078, 0x454b56],
-      [1.696, 0.215, 0.046, 0xbfc4ca],
-      [1.72, 0.177, 0.016, 0x110e0d],
-    ]) {
-      tube(p, metal, s * 0.55, 0.49, z, radius, depth).rotation.x = PI / 2
-    }
-    for (let j = 0; j < 4; j++)
-      box(p, 0x232b32, s * (0.065 + j * 0.092), 0.34, 1.37, 0.047, 0.21, 0.25)
-
-    box(p, red, s * 0.27, 0.7, 1.29, 0.39, 0.12, 0.09, 0.035)
-  }
-  box(p, c, 0, 1.24, 1.1, 2, 0.15, 0.47, 0.07)
-  box(p, white, 0, 1.25, 1.1, 0.36, 0.16, 0.48, 0.03)
-  ball(p, navy, 0, 1, 0.45, 0.63, 0.58, 0.38)
-  const shoulders = group(root)
+  const wheels = sportsCar(root, c, body, tires, {
+    group,
+    box,
+    tube,
+    ball,
+    bake,
+  })
+  const driver = group(root, 0, 0.34, 0.04)
+  driver.scale.setScalar(0.53)
+  const arms = group(driver)
+  ball(arms, navy, 0, 1, 0.45, 0.63, 0.58, 0.38)
+  const shoulders = group(driver)
   shoulders.name = 'shoulders'
   ball(shoulders, c, 0, 1.16, 0.07, 0.51, 0.6, 0.42)
   ball(shoulders, 0x252932, 0, 1.35, -0.16, 0.41, 0.44, 0.27)
@@ -342,7 +224,7 @@ export function kart(n, { paint = n, body = 0, tires = 0, style = 0 } = {}) {
 
   bake(shoulders)
   mesh(
-    p,
+    arms,
     new T.TorusGeometry(0.39, 0.066, 10, 32),
     navy,
     0,
@@ -350,11 +232,11 @@ export function kart(n, { paint = n, body = 0, tires = 0, style = 0 } = {}) {
     -0.63,
   ).rotation.x = 0.6
   for (const s of [-1, 1]) {
-    ball(p, c, s * 0.46, 1.21, -0.19, 0.21, 0.2, 0.45).rotation.x = 0.26
-    ball(p, 0x191b23, s * 0.37, 1.24, -0.57, 0.164, 0.166, 0.181)
+    ball(arms, c, s * 0.46, 1.21, -0.19, 0.21, 0.2, 0.45).rotation.x = 0.26
+    ball(arms, 0x191b23, s * 0.37, 1.24, -0.57, 0.164, 0.166, 0.181)
     for (let j = 0; j < 3; j++)
       ball(
-        p,
+        arms,
         0x363c47,
         s * (0.32 + j * 0.056),
         1.262,
@@ -364,8 +246,9 @@ export function kart(n, { paint = n, body = 0, tires = 0, style = 0 } = {}) {
         0.041,
       )
   }
+  bake(arms)
   bake(p)
-  const head = group(root, 0, 1.99, 0.04)
+  const head = group(driver, 0, 1.99, 0.04)
   head.scale.set(0.76, 0.83, 0.84)
   ball(head, fur, 0, 0, 0, 0.761, 0.716, 0.714)
 
@@ -476,16 +359,7 @@ export function kart(n, { paint = n, body = 0, tires = 0, style = 0 } = {}) {
   }
 
   rigFace(head, n, ball, group)
-  const plate = mesh(
-    root,
-    new T.PlaneGeometry(0.58, 0.32),
-    sign('0' + (n + 1), '#122047', '#ffffff', 148, 300),
-    0,
-    0.67,
-    -1.612,
-  )
-  plate.rotation.y = PI
-  return { root, head, wheels, shade: shadow(scene, 4.6, 5) }
+  return { root, head, wheels, shade: shadow(scene, 4.6, 7.2) }
 }
 const curve = new T.CatmullRomCurve3(
   [
