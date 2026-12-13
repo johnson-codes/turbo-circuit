@@ -11,6 +11,12 @@ Use Node.js 22.12+ and a browser with WebGL 2. From this directory run `npm ci` 
 
 Choose Easy, Medium or Hard on the start screen or in the Garage. Medium is the default. Higher levels make rivals faster, more assertive about selecting passing lanes and quicker to recover from hits. Your selection is stored locally.
 
+## Skill goals and records
+
+Finish a race to bank up to three stars. Release a charged drift, land a flip and hit a rival with an item for one star each. Repeated moves and replays do not award extra stars. Solar flare, Aurora and Supernova unlock at 1, 4 and 9 total stars. Cycle turbo colors in the Garage. All colors have identical performance. Stars, color and best times for each difficulty and weather combination are stored locally under `turbo-career-v1`.
+
+During a rollover, press Space or tap the recovery meter when the indicator enters the green section. A perfect recovery returns you to the track at about 83 km/h. If you miss, the car recovers automatically at about 43 km/h.
+
 ## Driving
 
 | Input | Action |

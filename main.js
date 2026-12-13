@@ -1,3 +1,4 @@
+import * as rewards from './rewards.js'
 import { setupDifficulty, rivalStep, difficulty } from './difficulty.js'
 import {
   pickup,
@@ -8,7 +9,7 @@ import {
 } from './items.js'
 import { animateFace, resetFace, reaction, portrait } from './expression.js'
 import { speaking } from './show.js'
-import { exhaust, impactView, flipPose } from './effects.js'
+import { spectacle, exhaust, impactView, flipPose } from './effects.js'
 import { garage } from './garage.js'
 import * as reel from './replay.js'
 import { say, clearShow, show, celebrate, hush } from './show.js'
@@ -239,6 +240,7 @@ function start() {
   audio.init()
   clearShow()
   reel.resetFilm()
+  rewards.begin(difficulty(), $('#weather').textContent)
   $('#garage').hidden = true
   crash = null
   safeUntil = 0
@@ -324,8 +326,38 @@ function peelPose(r, slip) {
   flipPose(r, { age: hop * 0.94, side: slip.side })
   if (r.i) r.root.position.y += 1.7 * sin(PI * hop)
 }
+const landingTime = () => (crash.peel ? 1.16 : 0.94)
+$('#recovery').onclick = () => {
+  if (state === 'race' && crash) tryRecovery()
+}
+function tryRecovery() {
+  if (crash.tried || crash.age < 0.25) return
+  crash.tried = true
+  crash.perfect = Math.abs(crash.age - landingTime()) <= 0.155
+  audio.note(crash.perfect ? 710 : 195, 0.22, crash.perfect ? 1240 : 120)
+}
+function recoveryMeter() {
+  const bar = $('#recovery')
+  bar.hidden = !crash
+  if (!crash) return
+  const delta = crash.age - landingTime()
+  const ready = Math.abs(delta) <= 0.155
+  bar.classList.toggle('ready', crash.perfect || (!crash.tried && ready))
+  bar.querySelector('strong').textContent = crash.perfect
+    ? 'PERFECT!'
+    : crash.tried || delta > 0.155
+      ? 'AUTO RECOVERY'
+      : ready
+        ? 'SPACE OR TAP NOW!'
+        : 'SPACE OR TAP IN GREEN'
+  bar.querySelector('i').style.left = clamp(70 + delta * 75, 0, 100) + '%'
+}
 function recover(r, dt) {
   crash.age += dt
+  if (!crash.cued && crash.age >= landingTime() - 0.155) {
+    crash.cued = true
+    if (!crash.tried) audio.note(940, 0.14, 1080)
+  }
   const u = min(1, crash.age / 0.94)
   r.y = crash.peel
     ? 1.7 * sin(PI * clamp((crash.age - 0.33) / 0.83, 0, 1))
@@ -340,9 +372,15 @@ function recover(r, dt) {
     burst(r, 18, 0xaaa596, 0.14)
   }
   if (crash.age >= 1.38) {
+    const perfect = crash.perfect
+    if (perfect) {
+      r.speed = 23
+      audio.chord([440, 660, 880])
+      burst(r, 22, 0x4affe3, 0.34)
+    }
     crash = null
     safeUntil = time + 1.45
-    eventLabel('BACK ON TRACK', 0.8)
+    eventLabel(perfect ? 'PERFECT RECOVERY' : 'BACK ON TRACK', 0.9)
   }
 }
 function turbo(t) {
@@ -389,7 +427,10 @@ $('#item').onclick = () => {
   if (state === 'race') use()
 }
 function hit(r, kind, slot, owner) {
-  if (owner === player) reel.itemHit(time, r, slot, kind)
+  if (owner === player) {
+    rewards.award('Hit')
+    reel.itemHit(time, r, slot, kind)
+  }
   if (kind === 'Banana') {
     if (r === player) {
       if (!rollover(r)) return
@@ -508,6 +549,7 @@ function interact(r, old, dt) {
       r.y = r.vy = 0
       if (r.trick) {
         say(player, 'flip', clock)
+        rewards.award('Flip')
         turbo(0.8)
         r.trick = false
       }
@@ -535,6 +577,7 @@ function drive(dt) {
   if (drift && (!held('Space', 'ShiftLeft', 'ShiftRight') || r.speed < 9)) {
     if (charge >= 0.5) {
       reel.mark(time - 0.24, 'Power slide', 8)
+      rewards.award('Drift')
       turbo(0.23 + charge * 0.39)
     }
     charge = drift = 0
@@ -742,6 +785,7 @@ for (let i = 0; i <= 170; i++) {
   path.lineTo(v.x + 150, v.z + 150)
 }
 function display() {
+  recoveryMeter()
   const pos = rank.indexOf(player) + 1
   $('#place').innerHTML =
     pos + (['', 'st', 'nd', 'rd'][pos] || 'th') + ' <small>/ 8</small>'
@@ -825,6 +869,7 @@ function home() {
   title()
 }
 function finish() {
+  rewards.finish(player.finish)
   state = 'replay'
   hud.hidden = true
   tracks.count = 0
@@ -877,7 +922,8 @@ function results() {
     .join('')
   modal(
     pos === 1 ? 'VICTORY!' : 'FINISH • ' + pos + ' / 8',
-    rows +
+    rewards.report() +
+      rows +
       (bestJump
         ? '<p>Longest airtime • ' + bestJump.toFixed(2) + ' s</p>'
         : ''),
@@ -919,6 +965,7 @@ $('#help').onclick = () =>
       ['Accelerate / brake', 'W / S　or　↑ / ↓'],
       ['Steer', 'A / D　or　← / →'],
       ['Drift through a turn', 'Hold Space'],
+      ['Recover during a crash', 'Tap Space in green'],
       ['Use item', 'E or tap item'],
       ['Flip in the air', 'Space or empty E'],
       ['Look over your shoulder', 'Hold Q'],
@@ -930,7 +977,7 @@ $('#help').onclick = () =>
           '<div class="row"><span>' + a + '</span><span>' + b + '</span></div>',
       )
       .join('') +
-      '<p>Follow a rival closely for 1.5 seconds to earn a slipstream boost. Steer into bends to stay off the walls. Release a drift above 25% for a boost.</p><p>Hit orange ramps and flip for a landing boost. Smash crates at turbo speed or with a shield to avoid slowing down.</p><p>First across takes the pickup. Use E to free your slot. Purple drop — leave a slick. Orange disc — throw at a rival. Blue shield — turbo and protection. Yellow peel — drop a skid trap. Jump or shield to avoid it.</p>',
+      '<p>Earn one star each for a charged drift, a landed flip and a hit. Finish the race to keep your stars. Unlock turbo colors at 1, 4 and 9 stars.</p><p>Follow a rival closely for 1.5 seconds to earn a slipstream boost. Steer into bends to stay off the walls. Release a drift above 25% for a boost.</p><p>Hit orange ramps and flip for a landing boost. Smash crates at turbo speed or with a shield to avoid slowing down.</p><p>First across takes the pickup. Use E to free your slot. Purple drop — leave a slick. Orange disc — throw at a rival. Blue shield — turbo and protection. Yellow peel — drop a skid trap. Jump or shield to avoid it.</p>',
     [['Got it', home]],
   )
 $('#start').onclick = start
@@ -1007,7 +1054,10 @@ function press(k) {
     if (!speaking()) audio.speak(names.indexOf(player.name), 'giggle')
   }
   if (k === 'KeyE' && state === 'race') use()
-  if (k === 'Space' && state === 'race' && player.vy) flip()
+  if (k === 'Space' && state === 'race') {
+    if (crash) tryRecovery()
+    else if (player.vy) flip()
+  }
   if (k === 'KeyT' && state === 'race') taunt()
   if (k === 'Escape' || k === 'KeyP') {
     if (state === 'replay') reel.stop()
@@ -1113,6 +1163,14 @@ function loop(now) {
       replaying || held('ArrowUp', 'KeyW'),
       replaying ? reel.jet : boost,
       replaying || (state === 'race' && !crash),
+    )
+    spectacle(
+      player,
+      dt,
+      clock,
+      state === 'race' ? crash : null,
+      replaying ? reel.jet : state === 'race' ? boost : 0,
+      rewards.trailColor(),
     )
     weatherFrame(camera, clock)
     updateFans(camera)

@@ -872,3 +872,123 @@ main .details {
   transform-origin: left;
   transform: scaleX(var(--progress));
 }
+
+#goals,
+#recovery,
+.scorecard {
+  background: #071b3bf0;
+  border: 1px solid #9fbde96b;
+  border-radius: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#goals {
+  right: 3%;
+  bottom: calc(5% + 2.75em + 5vh);
+  padding: 5px 10px;
+  font-size: clamp(14px, 2.35vh, 20px);
+}
+#goals,
+.scorecard div:nth-child(2) {
+  display: flex;
+  gap: 0.78em;
+  color: #afc2db;
+}
+#goals .earned,
+.scorecard .earned,
+.scorecard b {
+  color: #ffe345;
+}
+@keyframes claim {
+  40% {
+    transform: scale(1.35);
+    text-shadow: 0 0 12px #ffc723;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #goals .earned {
+    animation: claim 0.48s ease-out;
+  }
+}
+#recovery {
+  position: absolute;
+  bottom: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(278px, 55vw);
+  text-align: center;
+  padding: 0.55em 0.8em;
+  font-size: clamp(14px, 2.4vh, 20px);
+}
+#recovery span {
+  display: block;
+  background: linear-gradient(
+    to right,
+    #53688b 58.375%,
+    #32efab 58.375% 81.625%,
+    #53688b 81.625%
+  );
+  height: 10px;
+  border-radius: 5px;
+  position: relative;
+  margin: 0.45em 0 0.2em;
+}
+#recovery i {
+  position: absolute;
+  top: -5px;
+  height: 20px;
+  width: 5px;
+  background: white;
+  box-shadow: 0 0 4px #001;
+}
+#recovery.ready {
+  color: #60ffcb;
+  border-color: currentColor;
+}
+#garage #trailChoice {
+  width: 73%;
+  font-size: 0.95em;
+  height: 1.62em;
+  color: var(--trail);
+  background: #081a38;
+}
+#trailChoice:disabled {
+  cursor: default;
+}
+.scorecard {
+  padding: 0.5em 0.75em;
+  margin: 0 0 0.55em;
+  text-align: left;
+}
+.scorecard div {
+  display: flex;
+  justify-content: space-between;
+}
+.scorecard div:nth-child(2) {
+  margin: 0.28em 0;
+}
+.scorecard strong {
+  color: #70ffe1;
+}
+.scorecard small {
+  color: #b8cce9;
+  font-size: 0.9em;
+}
+.standings article {
+  padding: 16px 22px;
+}
+.standings article .start {
+  margin-top: 0.5em;
+}
+@media (pointer: coarse) {
+  #goals {
+    bottom: calc(105px + 6vh);
+  }
+  #recovery {
+    bottom: 33%;
+  }
+}
+@media (max-height: 490px) {
+  #goals {
+    display: none;
+  }
+}
