@@ -63,7 +63,13 @@ export function rigFace(head, index, ball, group) {
     eyes.push({ s, lid, iris, brow })
   }
   const lips = [lip(head, 0x321318), lip(head, 0xffedd3)]
-  const rig = { eyes, lips, index, pose: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }
+  const rig = {
+    eyes,
+    lips,
+    index,
+    baseScale: head.scale.clone(),
+    pose: Array(13).fill(0),
+  }
   rigs.set(head, rig)
   pose(head, rig.pose)
 }
@@ -95,7 +101,9 @@ export function pose(head, values) {
     squint,
     wink,
     startle,
+    emphasis,
   ] = values
+  head.scale.copy(rig.baseScale).multiplyScalar(1 + emphasis)
   head.rotation.set(pitch, yaw, tilt, 'YXZ')
   head.position.x = -0.128 * sin(yaw)
   const shoulders = head.parent?.getObjectByName('shoulders')
@@ -142,9 +150,13 @@ export function animateFace(
   const act = rig.action,
     age = act ? t - act.t : 99,
     cue = act?.cue || ''
-  const boast = /^lead[1-6]$/.test(cue)
-  const cocky = /^(taunt|pass|rival|lead|flip)/.test(cue)
-  const cock = cocky ? pulse(age, 0, 0.28, 1.62, 2.51) : 0
+  // Trigger on the dialogue cue, even when the player has muted the game.
+  const talking = r.i === 0 && voice && cue && cue !== 'impact' && age < 4
+  const accent = talking ? pulse(age, 0, 0.2, 2.12, 2.7) : 0
+  const emphasis =
+    0.38 * accent + (talking ? 0.2 * pulse(age, 0, 0.16, 0.22, 0.43) : 0)
+  const cocky = talking || /^(taunt|pass|rival|lead|flip)/.test(cue)
+  const cock = cocky ? max(accent, pulse(age, 0, 0.28, 1.62, 2.51)) : 0
   const direction = check ? side : act?.side || side
   const shock = cue === 'impact' ? pulse(age, 0, 0.09, 0.52, 1.38) : 0
   const joy = cue === 'win' ? pulse(age, 0, 0.35, 6, 8) : 0
@@ -152,16 +164,18 @@ export function animateFace(
   const when = menu ? (t + k * 0.33) % 7.3 : 99
   const idleLook = pulse(when, 2.4, 2.76, 3.55, 4.08)
   const idleSmile = age > 2.8 ? pulse(when, 0.08, 0.67, 1.63, 2.5) : 0
-  const away = menu
-    ? 0
-    : check
-      ? 1
-      : cocky
-        ? pulse(age, 0.07, 0.51, boast ? 1.48 : 1.05, boast ? 2.09 : 1.72)
+  // In the front-facing showroom, turn back toward the viewer sooner.
+  const away = check
+    ? 1
+    : talking
+      ? pulse(age, 0.035, 0.38, menu ? 0.59 : 1.41, menu ? 1.14 : 2.03)
+      : !menu && cocky
+        ? pulse(age, 0.07, 0.51, 1.05, 1.72)
         : 0
-  const yaw = menu
+  const forward = menu
     ? 0.38 + 0.1 * sin(t * 1.37) - idleLook * 0.94 + 0.24 * cock
-    : away * direction * (boast ? 2.42 : 2.04) - turn * 0.34 * (1 - away)
+    : -turn * 0.34
+  const yaw = forward * (1 - away) + away * direction * (talking ? 2.48 : 2.04)
   const glance = check
     ? side
     : cocky
@@ -170,8 +184,13 @@ export function animateFace(
   const look = menu
     ? 0.32 - 0.96 * pulse(when, 2.25, 2.43, 3.37, 3.71)
     : glance || -turn
-  const grin = 0.82 * cock + 0.84 * idleSmile + joy - 0.7 * loss - 0.65 * shock
-  const curl = direction * cock * (boast ? 1.16 : 0.88) + idleSmile * 0.82
+  const grin =
+    0.82 * cock +
+    0.84 * idleSmile +
+    joy -
+    0.7 * loss * (1 - accent) -
+    0.65 * shock
+  const curl = direction * cock * (0.88 + 0.36 * accent) + idleSmile * 0.82
   const jaw = voice ? mouthOpen() : 0
   const blinkDelay = 2.85 + (k % 4) * 0.38
   const blink =
@@ -201,6 +220,7 @@ export function animateFace(
     boost ? 0.82 : 0.27 * abs(turn) + cock * 0.24,
     wink,
     shock + 0.38 * air + 0.22 * joy,
+    emphasis,
   ]
   const values = rig.pose
   for (let i = 0; i < values.length; i++) {
@@ -237,7 +257,14 @@ export function portrait(renderer, head) {
     pos = head.position.clone(),
     angles = head.rotation.clone(),
     scale = head.scale.clone()
-  const size = Math.round(min(innerWidth * 0.26, innerHeight * 0.24, 192))
+  const zoom = scale.x / rigs.get(head).baseScale.x
+  const size = Math.round(
+    min(
+      innerWidth * 0.32,
+      innerHeight * 0.31,
+      min(innerWidth * 0.26, innerHeight * 0.24, 192) * (1 + 0.59 * (zoom - 1)),
+    ),
+  )
   const previous = renderer.getViewport(new T.Vector4())
   renderer.autoClear = false
   renderer.setViewport(
