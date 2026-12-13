@@ -1,3 +1,10 @@
+import {
+  draw,
+  launch as deploy,
+  stepItems,
+  resetItems,
+  showItem,
+} from './items.js'
 import { animateFace, resetFace, reaction, portrait } from './expression.js'
 import { speaking } from './show.js'
 import { exhaust, impactView, flipPose } from './effects.js'
@@ -44,8 +51,8 @@ for (const [d, x] of [
   [length - 64, 0],
 ])
   props.push(prop('ramp', d, x))
-for (const d of [37, 167, 309, 489, length - 27])
-  for (const x of [-6, 0, 6]) props.push(prop('box', d, x))
+for (const d of [37, 133, 210, 309, 393, 489, 586, length - 27])
+  for (const x of [-8, -4, 0, 4, 8]) props.push(prop('box', d, x))
 for (const [d, x] of [
   [64, 5],
   [138, -3],
@@ -223,6 +230,7 @@ function start() {
   $('#racerName').textContent = player.alias || player.name
   steer = charge = drift = shield = boost = shake = 0
   item = ''
+  resetItems()
   racers.forEach((r, i) => {
     const k = (i + 7) % 8
     Object.assign(r, {
@@ -234,6 +242,7 @@ function start() {
       trick: false,
       finish: 0,
       slow: 0,
+      spinOut: 0,
     })
     for (const w of r.wheels) w.rotation.set(0, 0, 0)
     r.root.rotation.set(0, 0, 0)
@@ -306,41 +315,47 @@ function turbo(t) {
   audio.note(460, 0.68, 1930, 0.06, 0.075, 'sawtooth')
   reel.mark(time, 'Turbo surge', 5)
 }
+function flip() {
+  if (crash || !player.vy || player.trick) return
+  reel.mark(time, 'Aerial flip', 12)
+  player.trick = true
+  player.spin = 0
+  audio.chord([392, 523, 784])
+  flash('FLIP!', 0.6)
+}
 function use() {
   if (crash) return
-  if (player.vy && player.trick) return
-  if (player.vy && !player.trick) {
-    reel.mark(time, 'Aerial flip', 12)
-    player.trick = true
-    player.spin = 0
-    audio.chord([392, 523, 784])
-    flash('FLIP!', 0.6)
-    return
-  }
-  if (!item) return
-  if (item === 'Turbo') turbo(2.6)
-  if (item === 'Shield') {
-    shield = 7
-    flash('SHIELD UP')
-    audio.chord([440, 660, 880])
-  }
-  if (item === 'Pulse') {
-    racers.slice(1).forEach((r) => {
-      if (!r.finish && abs(r.d - player.d) < 75) {
-        r.slow = 2.6
-        burst(r, 15, 0xb558ff)
-      }
-    })
-    burst(player, 32, 0xb558ff)
-    flash('PULSE!')
-    audio.note(880, 0.5, 55)
-  }
+  if (!item) return flip()
+  const kind = item
   item = ''
+  if (kind === 'Dash') {
+    shield = 5
+    turbo(2.6)
+    flash('SHIELD DASH!', 0.76)
+    audio.chord([440, 660, 880])
+  } else {
+    deploy(kind, player, racers)
+    turbo(kind === 'Disc' ? 0.68 : 1.03)
+    flash(kind === 'Disc' ? 'DISC AWAY!' : 'SLICK DOWN!', 0.7)
+  }
+}
+$('#item').onclick = () => {
+  if (state === 'race') use()
+}
+function hit(r, kind) {
+  burst(r, 18, kind === 'Slick' ? 0xb558ff : 0xff9428)
+  audio.impact(0.72)
+  eventLabel(kind.toUpperCase() + ' HIT  •  ' + r.name)
+  reel.mark(time + 0.27, kind + ' hit', 10)
 }
 function interact(r, old, dt) {
   const me = r === player
   for (const p of props) {
-    if (!p.g.visible || abs(r.x - p.x) > (p.type === 'ramp' ? 3.35 : 1.65))
+    if (
+      !p.g.visible ||
+      abs(r.x - p.x) >
+        (p.type === 'ramp' ? 3.35 : p.type === 'box' ? 2.02 : 1.65)
+    )
       continue
     const d = p.d + length * Math.round((r.d - p.d) / length)
     if (p.type === 'ramp') {
@@ -353,13 +368,18 @@ function interact(r, old, dt) {
           launch = time
           reel.mark(time + 0.4, 'Big air', 7)
           audio.note(320, 0.28, 750)
-          flash('E  •  TRICK', 0.78)
+          flash(item ? 'SPACE  •  FLIP' : 'E  •  FLIP', 0.78)
         }
       }
-    } else if (abs(r.d - d) < 1.1 && r.y < 1.55) {
+    } else if (abs(r.d - d) < 1.1 && (p.type === 'box' || r.y < 1.55)) {
       if (p.type === 'box') {
         if (!me || item) continue
-        item = ['Shield', 'Turbo', 'Pulse'][Math.floor(random() * 3)]
+        item = draw()
+        for (const other of props)
+          if (other.type === 'box' && other.d === p.d) {
+            other.g.visible = false
+            other.cool = 4
+          }
         flash(item.toUpperCase() + '!', 0.75)
         audio.chord([523, 659, 784])
         burst(r, 18, 0x56ffff)
@@ -512,6 +532,7 @@ function update(dt) {
       if (r.finish) continue
       const old = r.d
       if (r.i) {
+        r.spinOut = max(0, r.spinOut - dt)
         r.slow = max(0, r.slow - dt)
         const target =
           30 - 10 * sin(slope(r.d)) + r.i * 0.86 + sin(time * 0.83 + r.i) * 2
@@ -539,11 +560,13 @@ function update(dt) {
       }
     }
   }
+  if (state === 'race') stepItems(dt, racers, hit)
   for (const r of racers) {
     r.root.visible = r.shade.visible = !r.finish
     put(r.root, r.d, r.x, r.y)
     put(r.shade, r.d, r.x, 0.04)
     r.root.rotation.order = 'YXZ'
+    if (r.spinOut) r.root.rotation.y += 2 * PI * (1 - r.spinOut / 0.81)
     r.root.rotation.x += r.vy * 0.024
     for (const wheel of r.wheels) {
       wheel.rotation.order = 'YXZ'
@@ -650,10 +673,7 @@ function display() {
   if (clock > eventEnd)
     $('#event').textContent =
       draft > 0.15 ? 'DRAFT  ' + Math.round(100 * draft) + '%' : ''
-  $('#item').textContent = drift
-    ? 'DRIFT  ' + Math.floor(charge * 50) + '%'
-    : (shield ? '◈ ' + Math.ceil(shield) + 's  ' : '') +
-      (item ? '[E] ' + item : '[E]  —')
+  showItem(item, player.vy && !player.trick, drift ? charge : 0, shield)
   map.clearRect(0, 0, 300, 300)
   map.lineWidth = 19
   map.strokeStyle = '#061536bb'
@@ -686,6 +706,7 @@ function modal(title, body, actions) {
   }
 }
 function home() {
+  resetItems()
   clearShow()
   tracks.count = 0
   $('#garage').hidden = true
@@ -733,6 +754,7 @@ function highlights() {
   reel.watch()
 }
 function results() {
+  resetItems()
   state = 'results'
   hud.hidden = true
   title()
@@ -789,7 +811,7 @@ function pause() {
   audio.sound(0, 0, false)
   modal(
     'PAUSED',
-    '<p>WASD / arrows to drive • Space to drift<br>E to use item or trick in the air</p>',
+    '<p>WASD / arrows to drive • Space to drift<br>E to use an item • Space to flip in the air</p>',
     [
       ['Resume', pause],
       ['Restart', start],
@@ -804,7 +826,8 @@ $('#help').onclick = () =>
       ['Accelerate / brake', 'W / S　or　↑ / ↓'],
       ['Steer', 'A / D　or　← / →'],
       ['Drift through a turn', 'Hold Space'],
-      ['Use item / aerial flip', 'E'],
+      ['Use item', 'E or tap item'],
+      ['Flip in the air', 'Space or empty E'],
       ['Look over your shoulder', 'Hold Q'],
       ['Trash talk', 'T or Taunt'],
       ['Pause', 'Esc'],
@@ -814,7 +837,7 @@ $('#help').onclick = () =>
           '<div class="row"><span>' + a + '</span><span>' + b + '</span></div>',
       )
       .join('') +
-      '<p>Follow a rival closely for one second to earn a slipstream boost. Steer into bends to stay off the walls. Release a drift above 25% for a boost.</p><p>Hit orange ramps and flip for a landing boost. Smash crates at turbo speed or with a shield to avoid slowing down.</p><p>Collect ? boxes for Turbo, Shield or Pulse. Pulse slows nearby rivals.</p>',
+      '<p>Follow a rival closely for one second to earn a slipstream boost. Steer into bends to stay off the walls. Release a drift above 25% for a boost.</p><p>Hit orange ramps and flip for a landing boost. Smash crates at turbo speed or with a shield to avoid slowing down.</p><p>Use your item before the next ? box. Slick spins out pursuers. Disc chases a rival. Dash gives you a shield and a long turbo. Each item boosts your speed.</p>',
     [['Got it', home]],
   )
 $('#start').onclick = start
@@ -861,6 +884,7 @@ function press(k) {
   keys.add(k)
   if (k === 'KeyQ' && state === 'race') checkSide()
   if (k === 'KeyE' && state === 'race') use()
+  if (k === 'Space' && state === 'race' && player.vy) flip()
   if (k === 'KeyT' && state === 'race') taunt()
   if (k === 'Escape' || k === 'KeyP') {
     if (state === 'replay') reel.stop()

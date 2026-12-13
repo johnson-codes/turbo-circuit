@@ -13,13 +13,18 @@ Use Node.js 22.12+ and a browser with WebGL 2. From this directory run `npm ci` 
 | W / S or up / down | Accelerate / brake |
 | A / D or left / right | Steer across the racing line |
 | Space or Shift while steering | Charge a drift, release at 25% or higher for turbo |
-| E | Use a pickup or flip midair for a landing boost |
+| E or tap the item | Use the held item, including in the air |
+| Space in the air | Flip for a landing boost. E also works when the slot is empty |
 | Hold Q | Glance over your shoulder toward the closest rival without changing course |
 | T or the Taunt button | Cycle through the driver’s voiced trash talk |
 | Esc or P | Pause / resume or skip the highlights |
 | Enter | Start from the title screen |
 
-The kart follows the course heading. Steer into bends to stay off the barriers. Tuck behind another racer for a second to charge a slipstream boost. Orange ramps launch the kart at speed. Mystery cubes grant Turbo, Shield or Pulse. Pulse slows rivals within 75 metres. Turbo and Shield let you break through crates without losing speed.
+The kart follows the course heading. Steer into bends to stay off the barriers. Tuck behind another racer for a second to charge a slipstream boost. Orange ramps launch the kart at speed. Collect a mystery cube and use it before the next row. Each set of three contains every item once. The next set starts with a different item from the last one used.
+
+- **Slick** gives a one-second boost and drops an oil slick behind you for ten seconds or until it spins out a rival.
+- **Disc** gives a short boost and automatically chases the nearest rival ahead. In first place it targets the closest pursuer.
+- **Dash** gives a 2.6-second turbo and five seconds of shielding.
 
 Hard barrier impacts and high-speed crate collisions trigger a slow-motion rollover. The kart recovers automatically. Ordinary scrapes slow you down. Use a shield or turbo to stay protected.
 

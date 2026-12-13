@@ -1,3 +1,4 @@
+import { itemFrame, restoreItems } from './items.js'
 import { snapshot, pose } from './expression.js'
 import { camera, put, frame } from './world.js'
 import * as audio from './audio.js'
@@ -42,6 +43,7 @@ export function capture(t, racers, props, boost) {
       ...r.root.position.toArray(),
       ...snapshot(r.head),
     ]),
+    effects: itemFrame(),
     items: props.map((p) => p.g.visible),
   })
 }
@@ -119,6 +121,7 @@ export function play(dt) {
       'YXZ',
     )
   }
+  restoreItems(b.effects)
   objects.forEach((p, i) => (p.g.visible = b.items[i]))
   const d = mix(0, 0),
     x = mix(0, 1),
