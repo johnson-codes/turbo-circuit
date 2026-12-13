@@ -1,5 +1,6 @@
 # Turbo Circuit
 
+[Play Turbo Circuit](https://johnson-codes.github.io/turbo-circuit/)
 Three laps, eight animal drivers and four climbs at Sunburst Stadium. Open the **Garage** to enter a race name (up to 20 characters) and choose a driver, preview their voice, change accessories, pick a kart and tires, and choose paint. Drag the kart to rotate it. Clear the field to use the character name. The race name is saved locally and appears on the HUD, in captions and in the results. Voice clips follow your selected driver. Vehicle choices are cosmetic and saved in this browser. Pick Afternoon, Overcast or Rain for the session. Rain reduces cornering grip.
 
 ## Run locally
@@ -42,3 +43,7 @@ Standings freeze when you cross the line, with remaining distances for racers st
 - `index.html` and `style.css` define the overlays. Fontsource packages supply Racing Sans One and Barlow Condensed.
 
 The game runs locally without a database, accounts or remote asset services. To reset the garage, clear the turbo-garage and turbo-name local storage entries for this site.
+
+## GitHub Pages
+
+Run `npm run pages` and commit the updated `docs/` directory alongside source changes. GitHub Pages publishes from `main` under `/docs`.

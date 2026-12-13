@@ -258,7 +258,7 @@ export async function speak(driver, cue) {
     voiceAnalyser.fftSize = 256
     dialogue.connect(voiceAnalyser).connect(ctx.destination)
   }
-  const path = '/voices/' + driver + '-' + cue + '.mp3'
+  const path = import.meta.env.BASE_URL + 'voices/' + driver + '-' + cue + '.mp3'
   try {
     if (!clips.has(path))
       clips.set(

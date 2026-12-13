@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,user-scalable=no"
+    />
+    <link rel="icon" href="data:," />
+    <title>Turbo Circuit • Sunburst Stadium</title>
+    <script type="module" crossorigin src="./assets/index-BlAa2y4K.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D7J5Olr8.css">
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <nav>
+      <button id="audio" aria-label="Toggle sound"></button
+      ><button aria-label="Full screen" id="full">
+        <svg viewBox="0 0 24 24">
+          <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
+        </svg></button
+      ><button id="pause" aria-label="Pause" hidden>Ⅱ</button>
+    </nav>
+    <main id="menu">
+      <div class="brand">
+        <div class="flag"></div>
+        SUNBURST STADIUM
+        <div class="flag"></div>
+      </div>
+      <h1>
+        <span data-word="TURBO">TURBO</span
+        ><span data-word="CIRCUIT">CIRCUIT</span>
+      </h1>
+      <div class="details">3 LAPS <b>★</b> 8 RACERS</div>
+      <button class="start" id="start"><i>▶</i> START RACE</button>
+      <button class="help" id="customize">Garage</button>
+      <button class="help" id="help">How to play</button>
+    </main>
+    <section id="garage" hidden>
+      <header class="garageHead">
+        <h2>GARAGE</h2>
+        <label for="playerName">Race name</label>
+        <input
+          id="playerName"
+          type="text"
+          maxlength="20"
+          autocomplete="off"
+          spellcheck="false"
+          dir="auto"
+          placeholder="Pip"
+          enterkeyhint="done"
+        />
+      </header>
+      <div id="drivers"></div>
+      <div class="picker">
+        <label>Avatar</label
+        ><button data-step="-1" aria-label="Previous Avatar">‹</button
+        ><strong id="style"></strong
+        ><button data-step="1" aria-label="Next Avatar">›</button>
+      </div>
+      <div class="picker">
+        <label>Kart</label
+        ><button data-step="-1" aria-label="Previous Kart">‹</button
+        ><strong id="body"></strong
+        ><button data-step="1" aria-label="Next Kart">›</button>
+      </div>
+      <div class="picker">
+        <label>Tires</label
+        ><button data-step="-1" aria-label="Previous Tires">‹</button
+        ><strong id="tires"></strong
+        ><button data-step="1" aria-label="Next Tires">›</button>
+      </div>
+      <div class="picker">
+        <label>Weather</label><button id="weather">Afternoon</button>
+      </div>
+      <div class="paintLabel">Paint <span id="paintName"></span></div>
+      <div id="paints"></div>
+      <button id="raceNow" class="start">▶ START RACE</button
+      ><button id="back">Back to menu</button>
+    </section>
+    <section id="hud" hidden>
+      <div id="position">
+        <div id="place"></div>
+        <button id="taunt" aria-label="Trash talk" title="Trash talk (T)">
+          <bdi id="racerName"></bdi><span><kbd>T</kbd> Taunt</span>
+        </button>
+      </div>
+      <div id="lap"></div>
+      <div id="clock"></div>
+      <div id="event"></div>
+      <canvas id="map" width="300" height="300"></canvas>
+      <div id="speed"></div>
+      <button id="item" aria-live="polite"></button>
+      <div id="flash"></div>
+      <div id="touch">
+        <div>
+          <button data-key="ArrowLeft">◀</button
+          ><button data-key="ArrowRight">▶</button>
+        </div>
+        <div>
+          <button data-key="KeyE">ITEM</button
+          ><button data-key="Space">DRIFT</button
+          ><button data-key="ArrowDown">▼</button
+          ><button data-key="ArrowUp">▲</button>
+        </div>
+      </div>
+    </section>
+    <section id="film" hidden>
+      <header id="reel"></header>
+      <h2 id="clip"></h2>
+      <button id="skip">Results ›</button>
+      <div id="progress"></div>
+    </section>
+    <div id="talk" hidden></div>
+    <aside hidden></aside>
+    <canvas id="confetti" hidden></canvas>
+  </body>
+</html>
