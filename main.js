@@ -245,6 +245,8 @@ function start() {
   tracks.count = trace = draft = bestJump = launch = 0
   lastMark = -100
   prevPlace = 8
+  leadSince = null
+  nextBoast = 0
   eventLabel('', 0)
   state = 'count'
   time = -3
@@ -633,6 +635,7 @@ function update(dt) {
       rival.lookSide = rival.x > player.x ? 1 : -1
       say(rival, 'rival', clock)
     }
+    leaderBanter(place)
     prevPlace = place
     for (const r of racers) {
       animateFace(r, clock, dt, {
@@ -914,6 +917,33 @@ function checkSide() {
         ? -1
         : 1
       : -(player.lookSide || -1)
+}
+let leadSince = null,
+  nextBoast = 0
+// Keep cycling through the lines across rematches.
+let boastIndex = Math.floor(Math.random() * 6)
+function leaderBanter(place) {
+  if (place !== 1 || crash || player.finish) {
+    leadSince = null
+    return
+  }
+  leadSince ??= time
+  if (
+    time - leadSince < 5.5 ||
+    time < nextBoast ||
+    player.speed < 20 ||
+    player.y > 0 ||
+    drift ||
+    held('KeyQ') ||
+    speaking() ||
+    length - (player.d % length) < 125
+  )
+    return
+  checkSide()
+  if (say(player, 'lead' + (boastIndex + 1), clock)) {
+    boastIndex = (boastIndex + 1) % 6
+    nextBoast = time + 14 + Math.random() * 6
+  }
 }
 function taunt() {
   if (crash) return

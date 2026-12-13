@@ -11,7 +11,13 @@
     "taunt2": "Nice line! Shame it's off the damn track.",
     "taunt3": "Quit riding my ass and make a move!",
     "win": "Yes! We did it!",
-    "finish": "Good race! Let's go again."
+    "finish": "Good race! Let's go again.",
+    "lead1": "Wait... where are they?",
+    "lead2": "Damn, am I really that good?",
+    "lead3": "Did they quit already?",
+    "lead4": "Seriously? That's all you've got?",
+    "lead5": "Should I stop and wait?",
+    "lead6": "Heck, they drive like my grandma!"
   },
   {
     "grid": "Oh, this is gonna be fun!",
@@ -25,7 +31,13 @@
     "taunt2": "I’ve seen shopping carts corner better.",
     "taunt3": "Aw, is the fast pedal scary?",
     "win": "First place! Oh, that feels good.",
-    "finish": "So close. Next time, they're mine."
+    "finish": "So close. Next time, they're mine.",
+    "lead1": "Wait... where are they?",
+    "lead2": "Damn, am I really that good?",
+    "lead3": "Did they quit already?",
+    "lead4": "Seriously? That's all you've got?",
+    "lead5": "Should I stop and wait?",
+    "lead6": "Heck, they drive like my grandma!"
   },
   {
     "grid": "Right. Let's make this interesting.",
@@ -39,7 +51,13 @@
     "taunt2": "All mouth, no bloody throttle.",
     "taunt3": "I'd wave, but you'd miss it.",
     "win": "Now that's how you finish!",
-    "finish": "Okay, rematch. Right now!"
+    "finish": "Okay, rematch. Right now!",
+    "lead1": "Wait... where are they?",
+    "lead2": "Damn, am I really that good?",
+    "lead3": "Did they quit already?",
+    "lead4": "Seriously? That's all you've got?",
+    "lead5": "Should I stop and wait?",
+    "lead6": "Heck, they drive like my grandma!"
   },
   {
     "grid": "Hey, save me a spot up front!",
@@ -53,7 +71,13 @@
     "taunt2": "You couldn't pass me in a parking lot.",
     "taunt3": "Keep honking. Maybe it'll go faster.",
     "win": "Yes! We did it!",
-    "finish": "Good race! Let's go again."
+    "finish": "Good race! Let's go again.",
+    "lead1": "Wait... where are they?",
+    "lead2": "Damn, am I really that good?",
+    "lead3": "Did they quit already?",
+    "lead4": "Seriously? That's all you've got?",
+    "lead5": "Should I stop and wait?",
+    "lead6": "Heck, they drive like my grandma!"
   },
   {
     "grid": "Okay, deep breath. Let's go!",
@@ -67,7 +91,13 @@
     "taunt2": "That's a kart, mate. Not a bloody sofa.",
     "taunt3": "That was your big move? Oh, piss off.",
     "win": "First place! Oh, that feels good.",
-    "finish": "So close. Next time, they're mine."
+    "finish": "So close. Next time, they're mine.",
+    "lead1": "Wait... where are they?",
+    "lead2": "Damn, am I really that good?",
+    "lead3": "Did they quit already?",
+    "lead4": "Seriously? That's all you've got?",
+    "lead5": "Should I stop and wait?",
+    "lead6": "Heck, they drive like my grandma!"
   },
   {
     "grid": "Oh, this is gonna be fun!",
@@ -81,7 +111,13 @@
     "taunt2": "Talk your shit. I'm still faster.",
     "taunt3": "You want my spot? Come take it!",
     "win": "Now that's how you finish!",
-    "finish": "Okay, rematch. Right now!"
+    "finish": "Okay, rematch. Right now!",
+    "lead1": "Wait... where are they?",
+    "lead2": "Damn, am I really that good?",
+    "lead3": "Did they quit already?",
+    "lead4": "Seriously? That's all you've got?",
+    "lead5": "Should I stop and wait?",
+    "lead6": "Heck, they drive like my grandma!"
   },
   {
     "grid": "Right. Let's make this interesting.",
@@ -95,7 +131,13 @@
     "taunt2": "Did you just lose a fight with a turn?",
     "taunt3": "You call that drifting? That's a cry for help.",
     "win": "Yes! We did it!",
-    "finish": "Good race! Let's go again."
+    "finish": "Good race! Let's go again.",
+    "lead1": "Wait... where are they?",
+    "lead2": "Damn, am I really that good?",
+    "lead3": "Did they quit already?",
+    "lead4": "Seriously? That's all you've got?",
+    "lead5": "Should I stop and wait?",
+    "lead6": "Heck, they drive like my grandma!"
   },
   {
     "grid": "Hey, save me a spot up front!",
@@ -109,6 +151,12 @@
     "taunt2": "You brought a lawn mower to a race?",
     "taunt3": "You're about to get smoked. Again.",
     "win": "First place! Oh, that feels good.",
-    "finish": "So close. Next time, they're mine."
+    "finish": "So close. Next time, they're mine.",
+    "lead1": "Wait... where are they?",
+    "lead2": "Damn, am I really that good?",
+    "lead3": "Did they quit already?",
+    "lead4": "Seriously? That's all you've got?",
+    "lead5": "Should I stop and wait?",
+    "lead6": "Heck, they drive like my grandma!"
   }
 ]

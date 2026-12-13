@@ -25,6 +25,8 @@ Choose Easy, Medium or Hard on the start screen or in the Garage. Medium is the 
 | Esc or P | Pause / resume or skip the highlights |
 | Enter | Start from the title screen |
 
+Hold first place and your driver occasionally looks back and taunts the pack. These glances do not affect steering.
+
 The car follows the course heading. Steer into bends to stay off the barriers. Tuck behind another racer for 1.5 seconds to charge a slipstream boost. Orange ramps launch the car at speed. Choose your item by steering toward the purple drop, orange disc or blue shield. The three lanes rotate between rows. Each pickup disappears for four seconds when you or a rival takes it. The other lanes stay available. Use your held item before picking up another.
 
 - **Slick** drops an oil slick behind you for ten seconds or until it spins out a rival.
@@ -43,7 +45,7 @@ Standings freeze when you cross the line, with remaining distances for racers st
 - `expression.js` animates glances, blinks, dialogue, smirks and impact reactions. The in-race portrait and highlights use the same facial poses.
 - `effects.js` handles exhaust flames, speed streaks and the impact camera.
 - `audio.js` synthesizes the soundtrack, engines, crowd and effects with Web Audio. `show.js` handles voice cues and confetti.
-- The 96 dialogue clips in `public/voices` were synthesized locally using Kokoro-82M v1.0 via kokoro-js and encoded with FFmpeg. Their captions are in `lines.json`. No speech engine or model download is needed during play.
+- The 144 dialogue clips in `public/voices` were synthesized locally using Kokoro-82M v1.0 via kokoro-js and encoded with FFmpeg. Their captions are in `lines.json`. No speech engine or model download is needed during play.
 - `index.html` and `style.css` define the overlays. Fontsource packages supply Racing Sans One and Barlow Condensed.
 
 The game runs locally without a database, accounts or remote asset services. To reset the garage, clear the turbo-garage and turbo-name local storage entries for this site.

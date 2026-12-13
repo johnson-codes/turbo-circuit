@@ -142,6 +142,7 @@ export function animateFace(
   const act = rig.action,
     age = act ? t - act.t : 99,
     cue = act?.cue || ''
+  const boast = /^lead[1-6]$/.test(cue)
   const cocky = /^(taunt|pass|rival|lead|flip)/.test(cue)
   const cock = cocky ? pulse(age, 0, 0.28, 1.62, 2.51) : 0
   const direction = check ? side : act?.side || side
@@ -156,11 +157,11 @@ export function animateFace(
     : check
       ? 1
       : cocky
-        ? pulse(age, 0.07, 0.51, 1.05, 1.72)
+        ? pulse(age, 0.07, 0.51, boast ? 1.48 : 1.05, boast ? 2.09 : 1.72)
         : 0
   const yaw = menu
     ? 0.38 + 0.1 * sin(t * 1.37) - idleLook * 0.94 + 0.24 * cock
-    : away * direction * 2.04 - turn * 0.34 * (1 - away)
+    : away * direction * (boast ? 2.42 : 2.04) - turn * 0.34 * (1 - away)
   const glance = check
     ? side
     : cocky
@@ -170,14 +171,15 @@ export function animateFace(
     ? 0.32 - 0.96 * pulse(when, 2.25, 2.43, 3.37, 3.71)
     : glance || -turn
   const grin = 0.82 * cock + 0.84 * idleSmile + joy - 0.7 * loss - 0.65 * shock
-  const curl = direction * cock * 0.88 + idleSmile * 0.82
+  const curl = direction * cock * (boast ? 1.16 : 0.88) + idleSmile * 0.82
   const jaw = voice ? mouthOpen() : 0
   const blinkDelay = 2.85 + (k % 4) * 0.38
   const blink =
     pulse((t + k * 0.62) % blinkDelay, 1.17, 1.244, 1.27, 1.374) * (1 - shock)
-  const wink = cue.startsWith('taunt')
-    ? direction * pulse(age, 1.02, 1.14, 1.23, 1.4)
-    : 0
+  const wink =
+    cue.startsWith('taunt') || cue === 'lead2' || cue === 'lead5'
+      ? direction * pulse(age, 1.02, 1.14, 1.23, 1.4)
+      : 0
   const target = [
     yaw,
     0.035 * sin(t * 2.7 + k) +

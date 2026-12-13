@@ -17,17 +17,19 @@ export function hush() {
   last = -20
 }
 export function say(r, cue, clock, force = false) {
-  if (!force && clock - last < 5) return
+  if (!force && clock - last < 5) return false
   hush()
   const driver = names.indexOf(r.name)
   const line = lines[driver][cue]
   last = clock
-  expires = clock + Math.max(2.25, line.length * 0.07)
+  expires =
+    clock + Math.max(/^lead[1-6]$/.test(cue) ? 2.9 : 2.25, line.length * 0.07)
   talk.hidden = false
   talk.textContent = (r.alias || r.name) + '   “' + line + '”'
   speaker = r
   reaction(r.head, cue, clock, r.lookSide || 1)
   audio.speak(driver, cue)
+  return true
 }
 export function celebrate() {
   canvas.hidden = false
