@@ -25,7 +25,7 @@ Choose Easy, Medium or Hard on the start screen or in the Garage. Medium is the 
 | Esc or P | Pause / resume or skip the highlights |
 | Enter | Start from the title screen |
 
-The kart follows the course heading. Steer into bends to stay off the barriers. Tuck behind another racer for 1.5 seconds to charge a slipstream boost. Orange ramps launch the kart at speed. Choose your item by steering toward the purple drop, orange disc or blue shield. The three lanes rotate between rows. Use your held item before picking up another.
+The kart follows the course heading. Steer into bends to stay off the barriers. Tuck behind another racer for 1.5 seconds to charge a slipstream boost. Orange ramps launch the kart at speed. Choose your item by steering toward the purple drop, orange disc or blue shield. The three lanes rotate between rows. Each pickup disappears for four seconds when you or a rival takes it. The other lanes stay available. Use your held item before picking up another.
 
 - **Slick** drops an oil slick behind you for ten seconds or until it spins out a rival.
 - **Disc** automatically chases the nearest rival ahead. In first place it targets the closest pursuer.

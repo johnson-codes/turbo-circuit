@@ -258,6 +258,7 @@ function start() {
       finish: 0,
       slow: 0,
       spinOut: 0,
+      nextPickup: 0,
     })
     for (const w of r.wheels) w.rotation.set(0, 0, 0)
     r.root.rotation.set(0, 0, 0)
@@ -362,13 +363,46 @@ function hit(r, kind) {
   eventLabel(kind.toUpperCase() + ' HIT  •  ' + r.name)
   reel.mark(time + 0.27, kind + ' hit', 10)
 }
+// Resolve a contested lane by crossing time within the physics step.
+function collect(dt) {
+  for (const p of props) {
+    if (p.type !== 'pickup' || !p.g.visible) continue
+    let first,
+      earliest = Infinity
+    for (const r of racers) {
+      if (r.finish || r.d < 0 || (r.i ? time < r.nextPickup : crash || item))
+        continue
+      const dx = Math.abs(r.x - p.x)
+      if (dx > (r.i ? 1.65 : 3) || (dx === 3 && p.x !== 0)) continue
+      const gap = (r.d % length) - p.d
+      if (gap < 0 || gap >= r.speed * dt) continue
+      const arrival = 1 - gap / (r.speed * dt)
+      if (arrival < earliest) {
+        first = r
+        earliest = arrival
+      }
+    }
+    if (!first) continue
+    p.g.visible = false
+    p.cool = 4
+    if (first.i) {
+      first.nextPickup = time + 3.6
+      if (Math.abs(first.d - player.d) < 55) burst(first, 6, 0x56ffff)
+    } else {
+      item = p.kind
+      flash(item.toUpperCase() + '!', 0.75)
+      audio.chord([523, 659, 784])
+      burst(first, 18, 0x56ffff)
+    }
+  }
+}
 function interact(r, old, dt) {
   const me = r === player
   for (const p of props) {
     if (
+      p.type === 'pickup' ||
       !p.g.visible ||
-      abs(r.x - p.x) >
-        (p.type === 'ramp' ? 3.35 : p.type === 'pickup' ? 3 : 1.65)
+      abs(r.x - p.x) > (p.type === 'ramp' ? 3.35 : 1.65)
     )
       continue
     const d = p.d + length * Math.round((r.d - p.d) / length)
@@ -385,28 +419,14 @@ function interact(r, old, dt) {
           flash(item ? 'SPACE  •  FLIP' : 'E  •  FLIP', 0.78)
         }
       }
-    } else if (abs(r.d - d) < 1.1 && (p.type === 'pickup' || r.y < 1.55)) {
-      if (p.type === 'pickup') {
-        if (!me || item) continue
-        item = p.kind
-        for (const other of props)
-          if (other.type === 'pickup' && other.d === p.d) {
-            other.g.visible = false
-            other.cool = 4
-          }
-        flash(item.toUpperCase() + '!', 0.75)
-        audio.chord([523, 659, 784])
-        burst(r, 18, 0x56ffff)
-      } else {
-        if (!me) continue
-        burst(r, 27, 0xff9130)
-        audio.impact()
-        reel.mark(time, 'Crate smash', 3)
-        if (!shield && !boost && !rollover(r)) {
-          shake = 0.35
-          r.speed *= 0.49
-          flash('CRASH!', 0.6)
-        }
+    } else if (me && abs(r.d - d) < 1.1 && r.y < 1.55) {
+      burst(r, 27, 0xff9130)
+      audio.impact()
+      reel.mark(time, 'Crate smash', 3)
+      if (!shield && !boost && !rollover(r)) {
+        shake = 0.35
+        r.speed *= 0.49
+        flash('CRASH!', 0.6)
       }
       p.g.visible = false
       p.cool = 4
@@ -564,7 +584,10 @@ function update(dt) {
       }
     }
   }
-  if (state === 'race') stepItems(dt, racers, hit)
+  if (state === 'race') {
+    collect(dt)
+    stepItems(dt, racers, hit)
+  }
   for (const r of racers) {
     r.root.visible = r.shade.visible = !r.finish
     put(r.root, r.d, r.x, r.y)
@@ -844,7 +867,7 @@ $('#help').onclick = () =>
           '<div class="row"><span>' + a + '</span><span>' + b + '</span></div>',
       )
       .join('') +
-      '<p>Follow a rival closely for 1.5 seconds to earn a slipstream boost. Steer into bends to stay off the walls. Release a drift above 25% for a boost.</p><p>Hit orange ramps and flip for a landing boost. Smash crates at turbo speed or with a shield to avoid slowing down.</p><p>Choose a lane and use E before the next pickup. Purple drop — leave a slick. Orange disc — throw at a rival. Blue shield — turbo and protection.</p>',
+      '<p>Follow a rival closely for 1.5 seconds to earn a slipstream boost. Steer into bends to stay off the walls. Release a drift above 25% for a boost.</p><p>Hit orange ramps and flip for a landing boost. Smash crates at turbo speed or with a shield to avoid slowing down.</p><p>First across takes the pickup. Use E to free your slot. Purple drop — leave a slick. Orange disc — throw at a rival. Blue shield — turbo and protection.</p>',
     [['Got it', home]],
   )
 $('#start').onclick = start
