@@ -1,5 +1,5 @@
 import {
-  draw,
+  pickup,
   launch as deploy,
   stepItems,
   resetItems,
@@ -51,8 +51,21 @@ for (const [d, x] of [
   [length - 64, 0],
 ])
   props.push(prop('ramp', d, x))
-for (const d of [37, 133, 210, 309, 393, 489, 586, length - 27])
-  for (const x of [-8, -4, 0, 4, 8]) props.push(prop('box', d, x))
+// Every gate offers all three choices. Rotate the lanes at the next gate.
+const lanes = ['Slick', 'Disc', 'Dash']
+for (const [i, d] of [
+  37,
+  133,
+  210,
+  309,
+  393,
+  489,
+  586,
+  length - 27,
+].entries()) {
+  for (const [j, x] of [-6, 0, 6].entries())
+    props.push(pickup(d, x, lanes[(i + j) % 3]))
+}
 for (const [d, x] of [
   [64, 5],
   [138, -3],
@@ -354,7 +367,7 @@ function interact(r, old, dt) {
     if (
       !p.g.visible ||
       abs(r.x - p.x) >
-        (p.type === 'ramp' ? 3.35 : p.type === 'box' ? 2.02 : 1.65)
+        (p.type === 'ramp' ? 3.35 : p.type === 'pickup' ? 3 : 1.65)
     )
       continue
     const d = p.d + length * Math.round((r.d - p.d) / length)
@@ -371,12 +384,12 @@ function interact(r, old, dt) {
           flash(item ? 'SPACE  •  FLIP' : 'E  •  FLIP', 0.78)
         }
       }
-    } else if (abs(r.d - d) < 1.1 && (p.type === 'box' || r.y < 1.55)) {
-      if (p.type === 'box') {
+    } else if (abs(r.d - d) < 1.1 && (p.type === 'pickup' || r.y < 1.55)) {
+      if (p.type === 'pickup') {
         if (!me || item) continue
-        item = draw()
+        item = p.kind
         for (const other of props)
-          if (other.type === 'box' && other.d === p.d) {
+          if (other.type === 'pickup' && other.d === p.d) {
             other.g.visible = false
             other.cool = 4
           }
@@ -837,7 +850,7 @@ $('#help').onclick = () =>
           '<div class="row"><span>' + a + '</span><span>' + b + '</span></div>',
       )
       .join('') +
-      '<p>Follow a rival closely for one second to earn a slipstream boost. Steer into bends to stay off the walls. Release a drift above 25% for a boost.</p><p>Hit orange ramps and flip for a landing boost. Smash crates at turbo speed or with a shield to avoid slowing down.</p><p>Use your item before the next ? box. Slick spins out pursuers. Disc chases a rival. Dash gives you a shield and a long turbo. Each item boosts your speed.</p>',
+      '<p>Follow a rival closely for one second to earn a slipstream boost. Steer into bends to stay off the walls. Release a drift above 25% for a boost.</p><p>Hit orange ramps and flip for a landing boost. Smash crates at turbo speed or with a shield to avoid slowing down.</p><p>Choose a lane and use E before the next pickup. Purple drop — leave a slick. Orange disc — throw at a rival. Blue shield — turbo and protection.</p>',
     [['Got it', home]],
   )
 $('#start').onclick = start
@@ -952,10 +965,7 @@ function loop(now) {
     for (const p of props) {
       if (state === 'race' && p.cool > 0 && (p.cool -= dt) <= 0)
         p.g.visible = true
-      if (p.type === 'box') {
-        p.g.rotation.y = clock * 1.8 + p.x
-        p.g.position.y = elevation(p.d) + 1.23 + 0.19 * sin(clock * 3 + p.x)
-      }
+      if (p.type === 'pickup' && p.g.visible) p.animate(clock)
     }
     for (const p of particles)
       if (p.life > 0) {

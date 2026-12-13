@@ -21,7 +21,7 @@ Use Node.js 22.12+ and a browser with WebGL 2. From this directory run `npm ci` 
 | Esc or P | Pause / resume or skip the highlights |
 | Enter | Start from the title screen |
 
-The kart follows the course heading. Steer into bends to stay off the barriers. Tuck behind another racer for a second to charge a slipstream boost. Orange ramps launch the kart at speed. Collect a mystery cube and use it before the next row. Each set of three contains every item once. The next set starts with a different item from the last one used.
+The kart follows the course heading. Steer into bends to stay off the barriers. Tuck behind another racer for a second to charge a slipstream boost. Orange ramps launch the kart at speed. Choose your item by steering toward the purple drop, orange disc or blue shield. The three lanes rotate between rows. Use your held item before picking up another.
 
 - **Slick** gives a one-second boost and drops an oil slick behind you for ten seconds or until it spins out a rival.
 - **Disc** gives a short boost and automatically chases the nearest rival ahead. In first place it targets the closest pursuer.

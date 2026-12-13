@@ -741,15 +741,7 @@ export function stadium() {
 }
 export function prop(type, d, x) {
   const g = put(group(scene), d, x)
-  if (type === 'box') {
-    box(g, 0x1fc9ff, 0, 0, 0, 1.5, 1.5, 1.5, 0.19)
-    const q = sign('?', '#2855e2', '#fff65e', 164, 160)
-    for (let j = 0; j < 4; j++) {
-      const p = group(g)
-      p.rotation.y = (j * PI) / 2
-      box(p, q, 0, 0, 0.75, 1.26, 1.26, 0.03)
-    }
-  } else if (type === 'ramp') {
+  if (type === 'ramp') {
     const p = group(g, 0, 0.59, 3)
     p.rotation.x = 0.19
     box(p, 0xff6921, 0, 0, 0, 6, 0.18, 6.1)
