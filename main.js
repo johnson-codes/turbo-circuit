@@ -1,3 +1,4 @@
+import { setupDifficulty, rivalStep, difficulty } from './difficulty.js'
 import {
   pickup,
   launch as deploy,
@@ -41,6 +42,7 @@ const { sin, cos, PI, abs, min, max } = Math,
   clamp = (x, l, h) => min(h, max(l, x))
 await document.fonts.load('64px "Racing Sans One"')
 stadium()
+setupDifficulty()
 const racers = names.map((name, i) => ({ ...kart(i), name, i }))
 const player = racers[0],
   props = []
@@ -342,13 +344,12 @@ function use() {
   const kind = item
   item = ''
   if (kind === 'Dash') {
-    shield = 5
-    turbo(2.6)
+    shield = 3
+    turbo(1.05)
     flash('SHIELD DASH!', 0.76)
     audio.chord([440, 660, 880])
   } else {
     deploy(kind, player, racers)
-    turbo(kind === 'Disc' ? 0.68 : 1.03)
     flash(kind === 'Disc' ? 'DISC AWAY!' : 'SLICK DOWN!', 0.7)
   }
 }
@@ -438,7 +439,7 @@ function interact(r, old, dt) {
       r.y = r.vy = 0
       if (r.trick) {
         say(player, 'flip', clock)
-        turbo(1.7)
+        turbo(0.8)
         r.trick = false
       }
     }
@@ -465,7 +466,7 @@ function drive(dt) {
   if (drift && (!held('Space', 'ShiftLeft', 'ShiftRight') || r.speed < 9)) {
     if (charge >= 0.5) {
       reel.mark(time - 0.24, 'Power slide', 8)
-      turbo(0.45 + charge * 0.88)
+      turbo(0.23 + charge * 0.39)
     }
     charge = drift = 0
   }
@@ -485,10 +486,10 @@ function drive(dt) {
         a.d - r.d < 17 &&
         abs(a.x - r.x) < 1.95,
     )
-  draft = clamp(draft + dt * (towing ? 1 : -2), 0, 1)
+  draft = clamp(draft + dt * (towing ? 0.68 : -2), 0, 1)
   if (draft >= 1) {
     draft = 0
-    turbo(1.35)
+    turbo(0.58)
     eventLabel('SLIPSTREAM')
     reel.mark(time, 'Slipstream', 8)
   }
@@ -496,9 +497,9 @@ function drive(dt) {
   const grade = sin(slope(r.d))
   const limit = 36 - 12 * grade
   r.speed = clamp(
-    r.speed + ((brake ? -37 : boost ? 35 : gas ? 15 : -10) - 10 * grade) * dt,
+    r.speed + ((brake ? -37 : boost ? 24 : gas ? 15 : -10) - 10 * grade) * dt,
     0,
-    boost ? 54 : max(limit, r.speed - dt * 19),
+    boost ? 45 : max(limit, r.speed - dt * 19),
   )
   const a = frame(r.d).a,
     b = frame(r.d + 3).a
@@ -544,17 +545,7 @@ function update(dt) {
     for (const r of racers) {
       if (r.finish) continue
       const old = r.d
-      if (r.i) {
-        r.spinOut = max(0, r.spinOut - dt)
-        r.slow = max(0, r.slow - dt)
-        const target =
-          30 - 10 * sin(slope(r.d)) + r.i * 0.86 + sin(time * 0.83 + r.i) * 2
-        r.speed = min(r.speed + dt * (10 + r.i * 0.6), r.slow ? 14 : target)
-        const lane = 5.9 * sin(r.d * 0.023 + r.i * 2.4)
-        r.x += clamp(lane - r.x, -4 * dt, 4 * dt)
-        if (abs(r.d - player.d) < 3 && abs(r.x - player.x) < 2.28)
-          r.x = clamp(player.x + (r.x > player.x ? 2.3 : -2.3), -8.6, 8.6)
-      }
+      if (r.i) rivalStep(r, racers, dt, time, sin(slope(r.d)))
       r.d += r.speed * dt
       if (r.i || !crash) interact(r, old, dt)
       if (r.d >= 3 * length) {
@@ -654,7 +645,7 @@ function update(dt) {
     camera.lookAt(view)
   }
   if (crash) impactView(r, crash)
-  const fov = crash ? 51 : boost ? 76 : 55 + min(5, r.speed * 0.135)
+  const fov = crash ? 51 : boost ? 67 : 55 + min(5, r.speed * 0.135)
   camera.fov += (fov - camera.fov) * min(1, dt * 7)
   camera.updateProjectionMatrix()
 }
@@ -669,7 +660,10 @@ function display() {
   $('#place').innerHTML =
     pos + (['', 'st', 'nd', 'rd'][pos] || 'th') + ' <small>/ 8</small>'
   $('#lap').textContent =
-    'LAP  ' + clamp(1 + Math.floor(player.d / length), 1, 3) + ' / 3'
+    difficulty() +
+    '  •  LAP  ' +
+    clamp(1 + Math.floor(player.d / length), 1, 3) +
+    ' / 3'
   const { gear, rpm } = audio.transmission(player.speed)
   $('#speed').innerHTML =
     '<em>G' +
@@ -850,7 +844,7 @@ $('#help').onclick = () =>
           '<div class="row"><span>' + a + '</span><span>' + b + '</span></div>',
       )
       .join('') +
-      '<p>Follow a rival closely for one second to earn a slipstream boost. Steer into bends to stay off the walls. Release a drift above 25% for a boost.</p><p>Hit orange ramps and flip for a landing boost. Smash crates at turbo speed or with a shield to avoid slowing down.</p><p>Choose a lane and use E before the next pickup. Purple drop — leave a slick. Orange disc — throw at a rival. Blue shield — turbo and protection.</p>',
+      '<p>Follow a rival closely for 1.5 seconds to earn a slipstream boost. Steer into bends to stay off the walls. Release a drift above 25% for a boost.</p><p>Hit orange ramps and flip for a landing boost. Smash crates at turbo speed or with a shield to avoid slowing down.</p><p>Choose a lane and use E before the next pickup. Purple drop — leave a slick. Orange disc — throw at a rival. Blue shield — turbo and protection.</p>',
     [['Got it', home]],
   )
 $('#start').onclick = start

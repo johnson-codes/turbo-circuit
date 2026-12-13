@@ -768,3 +768,49 @@ small {
     display: none;
   }
 }
+.difficulty {
+  display: flex;
+  gap: 0.18em;
+  width: max-content;
+  margin: 0 auto 1.15em;
+  padding: 0.19em;
+  border-radius: 0.68em;
+  background: #081c41ed;
+  border: 1px solid #ffffff8c;
+}
+main .difficulty {
+  font-size: 1.62em;
+}
+main .details {
+  margin-bottom: 0.68em;
+}
+.difficulty button {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0.47em;
+  padding: 0.23em 0.8em;
+  min-width: 4em;
+  color: white;
+}
+.difficulty button[aria-pressed='true'] {
+  color: #0d2144;
+  background: #ffdf34;
+}
+#garage .difficulty {
+  margin-bottom: 0.65em;
+  font-size: 0.92em;
+}
+#garage {
+  scrollbar-width: thin;
+}
+@media (max-width: 920px) {
+  #clock {
+    top: 4.5em;
+    font-size: 0.85em;
+  }
+}
+@media (max-width: 560px) {
+  #clock {
+    top: 3.5em;
+  }
+}

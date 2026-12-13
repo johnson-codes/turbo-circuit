@@ -70,7 +70,7 @@ export function exhaust(r, dt, t, gas, boost, active) {
   jetTime.value = t
   const load = gas ? min(1, r.speed / 35) : 0
   const length =
-    (spool * 2.9 + pop * 7 + load * 0.34) *
+    (spool * 1.85 + pop * 7 + load * 0.34) *
     (0.94 + 0.13 * sin(t * 88) + 0.085 * cos(t * 157))
   for (const flame of jets.children.slice(1)) {
     flame.scale.set(
@@ -89,7 +89,7 @@ export function exhaust(r, dt, t, gas, boost, active) {
   const w = innerWidth,
     h = innerHeight
   ctx.clearRect(0, 0, w, h)
-  const effect = spool * 0.74 + max(0, r.speed - 29) * 0.007
+  const effect = spool * 0.42 + max(0, r.speed - 29) * 0.007
   if (effect < 0.01) return
   ctx.save()
   ctx.translate(w / 2, h * 0.45)

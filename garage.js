@@ -171,7 +171,7 @@ export function garage(racers, bubble, title, home, start, now) {
   })
   panel.onclick = (e) => {
     const b = e.target.closest('button')
-    if (!b) return
+    if (!b || b.dataset.level) return
     if (b.id === 'weather') return
     if (b.id === 'back' || b.id === 'raceNow') {
       panel.hidden = true
