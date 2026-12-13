@@ -35,7 +35,20 @@
       <button class="help" id="help">How to play</button>
     </main>
     <section id="garage" hidden>
-      <h2>GARAGE</h2>
+      <header class="garageHead">
+        <h2>GARAGE</h2>
+        <label for="playerName">Race name</label>
+        <input
+          id="playerName"
+          type="text"
+          maxlength="20"
+          autocomplete="off"
+          spellcheck="false"
+          dir="auto"
+          placeholder="Pip"
+          enterkeyhint="done"
+        />
+      </header>
       <div id="drivers"></div>
       <div class="picker">
         <label>Avatar</label
@@ -64,7 +77,12 @@
       ><button id="back">Back to menu</button>
     </section>
     <section id="hud" hidden>
-      <div id="place"></div>
+      <div id="position">
+        <div id="place"></div>
+        <button id="taunt" aria-label="Trash talk" title="Trash talk (T)">
+          <bdi id="racerName"></bdi><span><kbd>T</kbd> Taunt</span>
+        </button>
+      </div>
       <div id="lap"></div>
       <div id="clock"></div>
       <div id="event"></div>

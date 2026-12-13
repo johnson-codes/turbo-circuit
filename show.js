@@ -24,7 +24,7 @@ export function say(r, cue, clock, force = false) {
   last = clock
   expires = clock + Math.max(2.25, line.length * 0.07)
   talk.hidden = false
-  talk.textContent = r.name + '   “' + line + '”'
+  talk.textContent = (r.alias || r.name) + '   “' + line + '”'
   speaker = r.head.getObjectByName('mouth')
   audio.speak(driver, cue)
 }

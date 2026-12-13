@@ -218,6 +218,7 @@ function start() {
   keys.clear()
   panel.hidden = menu.hidden = true
   hud.hidden = false
+  $('#racerName').textContent = player.alias || player.name
   steer = charge = drift = shield = boost = shake = 0
   item = ''
   racers.forEach((r, i) => {
@@ -733,7 +734,7 @@ function results() {
         '"><span>' +
         (i + 1) +
         '　' +
-        r.name +
+        '<bdi class="finisher"></bdi>' +
         (!r.i ? '  •  YOU' : '') +
         '</span><span>' +
         (r.finish ? fmt(r.finish) : Math.ceil(3 * length - r.d) + ' m left') +
@@ -752,6 +753,9 @@ function results() {
       ['Main menu', home],
     ],
   )
+  panel.querySelectorAll('.finisher').forEach((el, i) => {
+    el.textContent = rank[i].alias || rank[i].name
+  })
 }
 function pause() {
   if (state === 'paused') {
@@ -782,7 +786,7 @@ $('#help').onclick = () =>
       ['Steer', 'A / D　or　← / →'],
       ['Drift through a turn', 'Hold Space'],
       ['Use item / aerial flip', 'E'],
-      ['Driver banter', 'T'],
+      ['Trash talk', 'T or Taunt'],
       ['Pause', 'Esc'],
     ]
       .map(
@@ -813,11 +817,16 @@ $('#full').onclick = () =>
     ? document.exitFullscreen()
     : document.documentElement.requestFullscreen()
 let banter = 0
+$('#taunt').onclick = () => {
+  if (state === 'race') taunt()
+}
+function taunt() {
+  say(player, 'taunt' + ((banter++ % 3) + 1), clock, true)
+}
 function press(k) {
   keys.add(k)
   if (k === 'KeyE' && state === 'race') use()
-  if (k === 'KeyT' && state === 'race')
-    say(player, 'taunt' + ((banter++ % 3) + 1), clock, true)
+  if (k === 'KeyT' && state === 'race') taunt()
   if (k === 'Escape' || k === 'KeyP') {
     if (state === 'replay') reel.stop()
     else if (state === 'menu') home()
@@ -826,6 +835,13 @@ function press(k) {
   if (k === 'Enter' && state === 'menu' && panel.hidden) start()
 }
 onkeydown = (e) => {
+  if (e.target.tagName === 'INPUT') {
+    if (!e.isComposing && ['Enter', 'Escape'].includes(e.code)) {
+      e.preventDefault()
+      e.target.blur()
+    }
+    return
+  }
   if (e.target.tagName === 'BUTTON' && e.code === 'Enter') return
   if (
     ['Space', 'ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft'].includes(

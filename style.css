@@ -220,9 +220,14 @@ article button + button {
   padding: 6px 18px;
   transform: skew(-6deg);
 }
-#place {
+#position {
   top: 4%;
   left: 3%;
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+}
+#place {
   font-size: clamp(26px, 5vh, 55px);
   color: #ffdf28;
 }
@@ -601,4 +606,96 @@ small {
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+
+.garageHead {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  margin-bottom: 0.65em;
+}
+.garageHead h2 {
+  font-size: 1.45em;
+  margin: 0 auto 0 0 !important;
+}
+.garageHead label {
+  color: #b7d8ff;
+  white-space: nowrap;
+}
+#garage #playerName {
+  min-width: 0;
+  width: 40%;
+  font: inherit;
+  font-size: max(16px, 1em);
+  color: white;
+  border: 1px solid #7192be;
+  background: #051633;
+  border-radius: 0.48em;
+  padding: 0.33em 0.56em;
+  user-select: text;
+  touch-action: auto;
+}
+#playerName::placeholder {
+  color: #aebed7;
+}
+#playerName:focus {
+  outline: 2px solid #ffdf26;
+}
+#taunt {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.29em 0.64em;
+  font-size: clamp(14px, 2.2vh, 19px);
+  border: 1px solid #ffffff88;
+  border-radius: 10px;
+}
+#taunt span {
+  color: #ffdf26;
+  white-space: nowrap;
+}
+#taunt kbd {
+  font: inherit;
+  color: white;
+  background: #ffffff28;
+  border-radius: 4px;
+  padding: 0 0.32em;
+}
+#racerName {
+  max-width: min(16vw, 10em);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.finisher,
+#talk {
+  overflow-wrap: anywhere;
+}
+.standings .row span + span {
+  white-space: nowrap;
+  margin-left: 0.55em;
+}
+@media (pointer: coarse) {
+  #taunt kbd {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #lap {
+    top: calc(4% + clamp(26px, 5vh, 55px) * 1.25 + 59px);
+  }
+}
+@media (max-width: 560px) {
+  .garageHead h2 {
+    font-size: 1.15em;
+  }
+  .garageHead label {
+    font-size: 0.91em;
+  }
+  #clock {
+    left: unset;
+    right: 3%;
+    transform: none;
+    top: 3.5em;
+  }
 }

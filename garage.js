@@ -74,6 +74,28 @@ export function garage(racers, bubble, title, home, start) {
     name,
     wheels,
   }))
+  const field = $('#playerName')
+  function namePlayer() {
+    field.placeholder = names[settings.driver]
+    racers[0].alias = field.value.trim().replace(/\s+/g, ' ')
+  }
+  try {
+    field.value = (localStorage.getItem('turbo-name') || '').slice(
+      0,
+      field.maxLength,
+    )
+  } catch {}
+  namePlayer()
+  field.addEventListener('input', () => {
+    namePlayer()
+    try {
+      if (racers[0].alias) localStorage.setItem('turbo-name', racers[0].alias)
+      else localStorage.removeItem('turbo-name')
+    } catch {}
+  })
+  field.addEventListener('blur', () => {
+    field.value = racers[0].alias
+  })
   let custom
   function preview() {
     const { driver, paint } = settings
@@ -91,6 +113,7 @@ export function garage(racers, bubble, title, home, start) {
     for (const base of originals) {
       base.root.visible = base.shade.visible = false
     }
+    namePlayer()
     custom = kart(driver, settings)
     custom.root.add(bubble)
     Object.assign(racers[0], custom, { name: names[driver] })

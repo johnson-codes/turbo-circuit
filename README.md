@@ -1,6 +1,6 @@
 # Turbo Circuit
 
-Three laps, eight animal drivers and four climbs at Sunburst Stadium. Open the **Garage** to choose a driver, preview their voice, change accessories, pick a kart and tires, and choose paint. Drag the kart to rotate it. Vehicle choices are cosmetic and saved in this browser. Pick Afternoon, Overcast or Rain for the session. Rain reduces cornering grip.
+Three laps, eight animal drivers and four climbs at Sunburst Stadium. Open the **Garage** to enter a race name (up to 20 characters) and choose a driver, preview their voice, change accessories, pick a kart and tires, and choose paint. Drag the kart to rotate it. Clear the field to use the character name. The race name is saved locally and appears on the HUD, in captions and in the results. Voice clips follow your selected driver. Vehicle choices are cosmetic and saved in this browser. Pick Afternoon, Overcast or Rain for the session. Rain reduces cornering grip.
 
 ## Run locally
 
@@ -14,7 +14,7 @@ Use Node.js 22.12+ and a browser with WebGL 2. From this directory run `npm ci` 
 | A / D or left / right | Steer across the racing line |
 | Space or Shift while steering | Charge a drift, release at 25% or higher for turbo |
 | E | Use a pickup or flip midair for a landing boost |
-| T | Cycle through the driver's taunts |
+| T or the Taunt button | Cycle through the driver’s voiced trash talk |
 | Esc or P | Pause / resume or skip the highlights |
 | Enter | Start from the title screen |
 
@@ -34,4 +34,4 @@ Standings freeze when you cross the line, with remaining distances for racers st
 - The 96 dialogue clips in `public/voices` were synthesized locally using Kokoro-82M v1.0 via kokoro-js and encoded with FFmpeg. Their captions are in `lines.json`. No speech engine or model download is needed during play.
 - `index.html` and `style.css` define the overlays. Fontsource packages supply Racing Sans One and Barlow Condensed.
 
-The game runs locally without a database, accounts or remote asset services. To reset the garage, clear the turbo-garage local storage entry for this site.
+The game runs locally without a database, accounts or remote asset services. To reset the garage, clear the turbo-garage and turbo-name local storage entries for this site.
