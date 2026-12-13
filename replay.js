@@ -1,3 +1,4 @@
+import { showThrow, clearThrow, accents } from './throw.js'
 import * as T from 'three'
 import { itemFrame, restoreItems } from './items.js'
 import { snapshot, pose } from './expression.js'
@@ -14,6 +15,7 @@ let clips = [],
   objects,
   done
 export function resetFilm() {
+  launch = null
   impact = null
   inset.hidden = true
   frames.length = events.length = 0
@@ -158,24 +160,63 @@ export function play(dt) {
 // A delayed second view of the recorded hit. Keep the live race clock running.
 const inset = $('#hitReplay')
 const hitCamera = new T.PerspectiveCamera(40, 1.77, 0.08, 650)
-let impact = null
-export function discHit(t, victim, slot) {
-  impact = { t, victim, slot }
-  inset.firstElementChild.textContent = 'Disc replay  •  ' + victim.name
+let impact = null,
+  launch = null
+const launchDuration = 2.8,
+  hitDuration = 2.7
+export function launchView(t, player, kind, target) {
+  const { d, x, y } = player
+  const dir = target && target.d >= d ? 1 : -1
+  launch = {
+    t,
+    d,
+    x,
+    y,
+    dir,
+    kind,
+    victim: player,
+    label:
+      kind === 'Disc'
+        ? target
+          ? 'Chasing ' + target.name
+          : 'Free flight'
+        : kind === 'Banana'
+          ? 'Peel drop'
+          : 'Oil spill',
+  }
+  impact = null
+  audio.rush(0.68, 1700, 380, 0.38)
+}
+export function itemHit(t, victim, slot, kind) {
+  const start = Math.max(t, launch ? launch.t + launchDuration : t)
+  impact = { t, start, victim, slot, kind, label: 'Hit  •  ' + victim.name }
 }
 export function hitView(time, racers, props) {
-  if (!impact) return
-  const { t, victim, slot } = impact
-  const age = time - t
-  if (age > 2.08 || !frames.length) {
+  if (launch && time - launch.t >= launchDuration) launch = null
+  if (impact && time - impact.start >= hitDuration) impact = null
+  const clip = launch || impact
+  if (!clip || !frames.length) {
     inset.hidden = true
-    impact = null
     return
   }
-  inset.hidden = false
+  const { t, victim, slot, kind, label } = clip
+  const age = time - (launch ? t : clip.start)
+  if (!clip.started) {
+    clip.started = true
+    inset.hidden = false
+    inset.style.setProperty('--accent', accents[kind])
+    inset.firstElementChild.textContent = label
+    inset.dataset.title = kind + (launch ? ' cam' : ' replay')
+    if (!launch) audio.note(580, 0.28, 980, 0, 0.14)
+  }
+  inset.style.setProperty(
+    '--progress',
+    String(age / (launch ? launchDuration : hitDuration)),
+  )
   const bounds = inset.getBoundingClientRect()
-  // Stretch the last few metres, then follow the spin through recovery.
-  const sample = t + (age < 0.74 ? (age - 0.74) * 0.13 : (age - 0.74) * 0.61)
+  const sample = launch
+    ? t + age * 0.114
+    : t + (age < 0.75 ? (age - 0.75) * 0.13 : (age - 0.75) * 0.655)
   const index = frames.findLastIndex((f) => f.t <= sample)
   const a = frames[Math.max(0, index)],
     b = frames[Math.min(frames.length - 1, index + 1)]
@@ -206,27 +247,33 @@ export function hitView(time, racers, props) {
       head,
       snapshot(head).map((_, k) => mix(k + 11)),
     )
-    const trail = a.effects[slot]
-    const shot = a.effects.map(() => null)
-    if (trail && sample < t) {
-      const contact = [
-        b.cars[i][0],
-        b.cars[i][1],
-        b.cars[i][9] + 1.17,
-        trail[3],
-      ]
-      const end = b.effects[slot] || contact
-      shot[slot] = trail.map((value, k) =>
-        T.MathUtils.lerp(value, end[k], blend),
-      )
+    if (launch) {
+      restoreItems(a.effects.map(() => null))
+      showThrow(hitCamera, launch, age, mix(0), mix(1), mix(2))
+    } else {
+      const trail = a.effects[slot]
+      const shot = a.effects.map(() => null)
+      if (kind !== 'Disc' && sample < t) shot[slot] = trail
+      else if (trail && sample < t) {
+        const contact = [
+          b.cars[i][0],
+          b.cars[i][1],
+          b.cars[i][9] + 1.17,
+          trail[3],
+        ]
+        const end = b.effects[slot] || contact
+        shot[slot] = trail.map((value, k) =>
+          T.MathUtils.lerp(value, end[k], blend),
+        )
+      }
+      restoreItems(shot)
+      const x = mix(1),
+        side = x > 0 ? -1 : 1
+      const view = frame(mix(0) - 3.3 + age * 2.16, x + side * 6.35).v
+      view.y += 2.3 + mix(2)
+      hitCamera.position.copy(view)
+      hitCamera.lookAt(root.position.x, root.position.y + 0.96, root.position.z)
     }
-    restoreItems(shot)
-    const x = mix(1),
-      side = x > 0 ? -1 : 1
-    const view = frame(mix(0) - 3.3 + age * 2.8, x + side * 6.35).v
-    view.y += 2.3 + mix(2)
-    hitCamera.position.copy(view)
-    hitCamera.lookAt(root.position.x, root.position.y + 0.96, root.position.z)
     renderer.setViewport(
       bounds.left,
       innerHeight - bounds.bottom,
@@ -242,6 +289,7 @@ export function hitView(time, racers, props) {
     renderer.setScissorTest(true)
     renderer.render(scene, hitCamera)
   } finally {
+    clearThrow()
     renderer.setScissorTest(false)
     renderer.setViewport(viewport)
     root.position.copy(pos)

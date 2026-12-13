@@ -29,8 +29,10 @@ Hold first place and your driver occasionally looks back and taunts the pack. Th
 
 The car follows the course heading. Steer into bends to stay off the barriers. Tuck behind another racer for 1.5 seconds to charge a slipstream boost. Orange ramps launch the car at speed. Choose your item by steering toward the purple drop, orange disc, yellow banana peel or blue shield. The four lanes rotate between rows. Each pickup disappears for four seconds when you or a rival takes it. The other lanes stay available. Use your held item before picking up another.
 
+Press **E** or tap the held item to throw it. Disc, Banana and Slick each get a 2.8-second cinematic launch in the corner of the screen. A hit triggers a 2.7-second slow-motion replay of the other car. Keep steering throughout. A fresh throw takes priority over an older clip.
+
 - **Slick** drops an oil slick behind you for ten seconds or until it spins out a rival.
-- **Disc** automatically chases the nearest rival ahead at 106 m/s for up to ten seconds. A two-second slow-motion inset shows the hit while you keep driving. In first place it targets the closest pursuer.
+- **Disc** automatically chases the nearest rival ahead at 106 m/s for up to ten seconds. The throw camera names the target. In first place it targets the closest pursuer.
 - **Banana** drops a peel for ten seconds. The first other driver to run over it skids and rolls. Rivals can drop peels on Medium and Hard. Jump over them or use Dash for protection.
 - **Dash** gives a 1.05-second turbo and three seconds of shielding.
 

@@ -373,7 +373,8 @@ function use() {
     flash('SHIELD DASH!', 0.76)
     audio.chord([440, 660, 880])
   } else {
-    deploy(kind, player, racers)
+    const target = deploy(kind, player, racers)
+    reel.launchView(time, player, kind, target)
     flash(
       kind === 'Disc'
         ? 'DISC AWAY!'
@@ -388,7 +389,7 @@ $('#item').onclick = () => {
   if (state === 'race') use()
 }
 function hit(r, kind, slot, owner) {
-  if (kind === 'Disc') reel.discHit(time, r, slot)
+  if (owner === player) reel.itemHit(time, r, slot, kind)
   if (kind === 'Banana') {
     if (r === player) {
       if (!rollover(r)) return

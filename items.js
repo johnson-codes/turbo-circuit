@@ -28,7 +28,7 @@ const catalog = {
 let previous = ''
 const slot = document.querySelector('#item')
 const models = new Map()
-function model(kind) {
+export function model(kind) {
   const group = new T.Group()
   function part(geo, color, lit = false) {
     const m = new T.Mesh(
@@ -310,6 +310,7 @@ export function launch(kind, player, racers) {
     audio.rush(0.58, 400, 3800)
     audio.note(350, 0.44, 1450)
   }
+  return p.target
 }
 
 function render(p, d, x, y, age) {
