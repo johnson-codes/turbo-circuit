@@ -814,3 +814,36 @@ main .details {
     top: 3.5em;
   }
 }
+
+#hitReplay {
+  top: max(126px, 22vh);
+  left: 3vw;
+  width: min(30vw, 43vh, 390px);
+  aspect-ratio: 1.77;
+  outline: 2px solid #fff;
+  box-shadow: 0 5px 20px #0008;
+  pointer-events: none;
+}
+#hitReplay span {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  padding: 2px 9px;
+  background: #071732ed;
+  border-left: 5px solid #ff6733;
+  font:
+    700 clamp(12px, 1.6vw, 18px) 'Barlow Condensed',
+    sans-serif;
+  text-transform: uppercase;
+}
+@media (max-width: 680px) {
+  #hitReplay {
+    width: 40vw;
+  }
+}
+@media (max-height: 500px) {
+  #hitReplay {
+    top: 31vh;
+    width: 33vh;
+  }
+}

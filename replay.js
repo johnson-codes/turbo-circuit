@@ -1,6 +1,7 @@
+import * as T from 'three'
 import { itemFrame, restoreItems } from './items.js'
 import { snapshot, pose } from './expression.js'
-import { camera, put, frame } from './world.js'
+import { camera, put, frame, scene, renderer } from './world.js'
 import * as audio from './audio.js'
 const $ = (s) => document.querySelector(s)
 const film = $('#film')
@@ -13,12 +14,14 @@ let clips = [],
   objects,
   done
 export function resetFilm() {
+  impact = null
+  inset.hidden = true
   frames.length = events.length = 0
   film.hidden = true
 }
-export function mark(t, label, score) {
+export function mark(t, label, score, focus = 0) {
   if (t > 1 && !events.some((e) => e.label === label && t - e.t < 3))
-    events.push({ t, label, score })
+    events.push({ t, label, score, focus })
 }
 // Cache the race at 20 Hz. Playback only moves render objects, never simulation state.
 export let jet = 0
@@ -123,10 +126,11 @@ export function play(dt) {
   }
   restoreItems(b.effects)
   objects.forEach((p, i) => (p.g.visible = b.items[i]))
-  const d = mix(0, 0),
-    x = mix(0, 1),
+  const focus = clip.focus || 0
+  const d = mix(focus, 0),
+    x = mix(focus, 1),
     target = frame(d, x).v
-  target.y += mix(0, 2)
+  target.y += mix(focus, 2)
   target.y += 1.21
   const side = x > 0 ? -1 : 1
   const point = last
@@ -137,7 +141,7 @@ export function play(dt) {
   point.y += last
     ? 1.35
     : playing === 0
-      ? 2.1 + mix(0, 2) * 0.62
+      ? 2.1 + mix(focus, 2) * 0.62
       : 6.2 - elapsed * 0.95
   camera.position.copy(point)
   camera.lookAt(target)
@@ -149,4 +153,105 @@ export function play(dt) {
   $('#progress').style.width = (100 * elapsed) / 3.3 + '%'
   jet = b.boost
   audio.sound(mix(0, 3), false, true, true, jet)
+}
+
+// A delayed second view of the recorded hit. Keep the live race clock running.
+const inset = $('#hitReplay')
+const hitCamera = new T.PerspectiveCamera(40, 1.77, 0.08, 650)
+let impact = null
+export function discHit(t, victim, slot) {
+  impact = { t, victim, slot }
+  inset.firstElementChild.textContent = 'Disc replay  •  ' + victim.name
+}
+export function hitView(time, racers, props) {
+  if (!impact) return
+  const { t, victim, slot } = impact
+  const age = time - t
+  if (age > 2.08 || !frames.length) {
+    inset.hidden = true
+    impact = null
+    return
+  }
+  inset.hidden = false
+  const bounds = inset.getBoundingClientRect()
+  // Stretch the last few metres, then follow the spin through recovery.
+  const sample = t + (age < 0.74 ? (age - 0.74) * 0.13 : (age - 0.74) * 0.61)
+  const index = frames.findLastIndex((f) => f.t <= sample)
+  const a = frames[Math.max(0, index)],
+    b = frames[Math.min(frames.length - 1, index + 1)]
+  const blend = Math.max(0, Math.min(1, (sample - a.t) / (b.t - a.t || 1)))
+  const i = victim.i
+  const mix = (k) => T.MathUtils.lerp(a.cars[i][k], b.cars[i][k], blend)
+  const { root, shade, head } = victim
+  const pos = root.position.clone(),
+    rot = root.rotation.clone(),
+    shadowPos = shade.position.clone()
+  const visible = racers.map((r) => [r.root.visible, r.shade.visible])
+  const track = props.map((p) => p.g.visible),
+    effects = itemFrame()
+  const viewport = renderer.getViewport(new T.Vector4())
+  try {
+    for (const r of racers) r.root.visible = r.shade.visible = r === victim
+    for (const p of props) p.g.visible = false
+    const angle = b.cars[i][5] - a.cars[i][5]
+    root.position.set(mix(8), mix(9), mix(10))
+    root.rotation.set(
+      mix(4),
+      a.cars[i][5] + Math.atan2(Math.sin(angle), Math.cos(angle)) * blend,
+      mix(6),
+      'YXZ',
+    )
+    put(shade, mix(0), mix(1), 0.04)
+    pose(
+      head,
+      snapshot(head).map((_, k) => mix(k + 11)),
+    )
+    const trail = a.effects[slot]
+    const shot = a.effects.map(() => null)
+    if (trail && sample < t) {
+      const contact = [
+        b.cars[i][0],
+        b.cars[i][1],
+        b.cars[i][9] + 1.17,
+        trail[3],
+      ]
+      const end = b.effects[slot] || contact
+      shot[slot] = trail.map((value, k) =>
+        T.MathUtils.lerp(value, end[k], blend),
+      )
+    }
+    restoreItems(shot)
+    const x = mix(1),
+      side = x > 0 ? -1 : 1
+    const view = frame(mix(0) - 3.3 + age * 2.8, x + side * 6.35).v
+    view.y += 2.3 + mix(2)
+    hitCamera.position.copy(view)
+    hitCamera.lookAt(root.position.x, root.position.y + 0.96, root.position.z)
+    renderer.setViewport(
+      bounds.left,
+      innerHeight - bounds.bottom,
+      bounds.width,
+      bounds.height,
+    )
+    renderer.setScissor(
+      bounds.left,
+      innerHeight - bounds.bottom,
+      bounds.width,
+      bounds.height,
+    )
+    renderer.setScissorTest(true)
+    renderer.render(scene, hitCamera)
+  } finally {
+    renderer.setScissorTest(false)
+    renderer.setViewport(viewport)
+    root.position.copy(pos)
+    root.rotation.copy(rot)
+    shade.position.copy(shadowPos)
+    pose(head, snapshot(head))
+    racers.forEach((r, j) => {
+      ;[r.root.visible, r.shade.visible] = visible[j]
+    })
+    props.forEach((p, j) => (p.g.visible = track[j]))
+    restoreItems(effects)
+  }
 }

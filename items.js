@@ -2,14 +2,20 @@ import * as T from 'three'
 import { scene, put, elevation } from './world.js'
 import * as audio from './audio.js'
 
+const discLife = 10
 const catalog = {
+  Banana: [
+    'Drop a peel',
+    '#ffdc30',
+    'M11 2h3l-1 6q0 5 9 8-5 3-9-1l-3 7-2-7-6 2q7-5 8-9Z',
+  ],
   Slick: [
     'Drop behind you',
     '#c19aff',
     'M12 2C10 6 5 11 5 15a7 7 0 0014 0c0-4-5-9-7-13ZM8 15q0 3 3 4',
   ],
   Disc: [
-    'Throw at rival',
+    'Long-range throw',
     '#ff8960',
     'M2 14a10 5 -20 1 0 20 -5a10 5 -20 1 0 -20 5M9 13a3 2 -20 1 0 6 -2a3 2 -20 1 0 -6 2M2 18l4 -1M5 21l5 -2',
   ],
@@ -38,7 +44,38 @@ function model(kind) {
     group.add(m)
     return m
   }
-  if (kind === 'Slick') {
+  if (kind === 'Banana') {
+    // Three folded ribbons curl away from the stem, with brown tips.
+    for (let i = 0; i < 3; i++) {
+      const geo = new T.PlaneGeometry(1, 1, 6, 20)
+      const pos = geo.attributes.position
+      for (let j = 0; j <= 20; j++)
+        for (let k = 0; k <= 6; k++) {
+          const t = j / 20,
+            u = k / 3 - 1
+          pos.setXYZ(
+            j * 7 + k,
+            u * (0.12 + 0.22 * Math.sin(t * Math.PI) - 0.09 * t),
+            0.75 - 1.42 * Math.sin(t * 1.94) + 0.135 * u * u + 0.17 * t ** 8,
+            0.075 + 1.16 * t ** 1.48,
+          )
+        }
+      geo.computeVertexNormals()
+      const peel = part(geo, 0xffc000)
+      peel.material.side = T.DoubleSide
+      peel.rotation.y = (i * Math.PI * 2) / 3
+      const edge = part(new T.SphereGeometry(0.074, 8, 6), 0x69390a)
+      edge.position.set(
+        1.23 * Math.sin(peel.rotation.y),
+        -0.41,
+        1.23 * Math.cos(peel.rotation.y),
+      )
+    }
+    const stem = part(new T.CylinderGeometry(0.115, 0.19, 0.59, 12), 0xffdc0c)
+    stem.position.y = 0.807
+    part(new T.CylinderGeometry(0.134, 0.13, 0.12, 12), 0x663712).position.y =
+      1.136
+  } else if (kind === 'Slick') {
     const profile = [
       [0, -0.92],
       [0.48, -0.81],
@@ -132,7 +169,7 @@ export function pickup(d, x, kind) {
     ctx.textAlign = 'center'
     ctx.font = '48px "Racing Sans One"'
     ctx.fillStyle = 'white'
-    ctx.fillText(kind.toUpperCase(), 128, 52)
+    ctx.fillText(kind.toUpperCase(), 128, 52, 228)
     const tex = new T.CanvasTexture(canvas)
     tex.colorSpace = T.SRGBColorSpace
     models.set(kind, {
@@ -208,8 +245,7 @@ function effect(kind) {
   g.visible = false
   const oil = kind === 'Slick'
   if (!oil) {
-    const disc = model('Disc')
-    g.add(disc)
+    g.add(model(kind))
     return { kind, g, life: 0 }
   }
   const body = new T.Mesh(
@@ -233,7 +269,11 @@ function effect(kind) {
   }
   return { kind, g, body, life: 0 }
 }
-const pool = ['Slick', 'Slick', 'Slick', 'Disc', 'Disc', 'Disc'].map(effect)
+const pool = [
+  ...Array(3).fill('Slick'),
+  ...Array(4).fill('Disc'),
+  ...Array(10).fill('Banana'),
+].map(effect)
 export function resetItems() {
   for (const p of pool) {
     p.life = 0
@@ -242,20 +282,28 @@ export function resetItems() {
   }
 }
 export function launch(kind, player, racers) {
-  const oil = kind === 'Slick'
+  const trap = kind !== 'Disc'
   const p = pool
     .filter((p) => p.kind === kind)
     .sort((a, b) => a.life - b.life)[0]
-  const rivals = racers
-    .filter((r) => r.i && !r.finish)
-    .sort((a, b) => Math.abs(a.d - player.d) - Math.abs(b.d - player.d))
-  p.target = oil ? null : rivals.find((r) => r.d > player.d) || rivals[0]
-  p.d = player.d + (oil ? -2 : 0)
-  p.x = player.x + (oil ? 0 : player.x > 0 ? -1.48 : 1.48)
+  p.owner = player
+  p.target = null
+  if (!trap) {
+    const rivals = racers
+      .filter((r) => r !== player && !r.finish)
+      .sort((a, b) => Math.abs(a.d - player.d) - Math.abs(b.d - player.d))
+    p.target = rivals.find((r) => r.d > player.d) || rivals[0]
+  }
+  p.d = player.d - (trap ? 2.8 : 0)
+  p.x = player.x + (trap ? 0 : player.x > 0 ? -1.48 : 1.48)
   p.height = player.y
-  p.life = oil ? 10 : 5
+  p.life = trap ? 10 : discLife
   p.g.visible = true
-  if (oil) {
+  if (player.i) return
+  if (kind === 'Banana') {
+    audio.note(730, 0.22, 195, 0, 0.22, 'triangle')
+    audio.note(270, 0.19, 520, 0.16, 0.14)
+  } else if (trap) {
     audio.note(390, 0.42, 64, 0, 0.28, 'triangle')
     audio.rush(0.55, 1200, 210)
   } else {
@@ -266,6 +314,11 @@ export function launch(kind, player, racers) {
 
 function render(p, d, x, y, age) {
   put(p.g, d, x, y)
+  if (p.kind === 'Banana') {
+    p.g.scale.set(1.06, 0.75, 1.06)
+    p.g.rotation.z = 0
+    return
+  }
   const oil = p.kind === 'Slick'
   p.g.scale.set(oil ? 3.25 : 0.83, 1, oil ? 2.25 : 0.83)
   p.g.rotation.z = oil ? 0 : 0.23 * Math.sin(age * 6)
@@ -277,15 +330,16 @@ export function stepItems(dt, racers, onHit) {
     const oil = p.kind === 'Slick'
     p.life = Math.max(0, p.life - dt)
     let victim
-    if (oil) {
-      render(p, p.d, p.x, 0.09, p.life)
+    if (p.kind !== 'Disc') {
+      render(p, p.d, p.x, oil ? 0.09 : 0.52, p.life)
       victim = racers.find(
         (r) =>
-          r.i &&
+          r !== p.owner &&
+          !r.peel &&
           !r.finish &&
           r.y < 0.55 &&
           Math.abs(r.d - p.d) < 2.4 &&
-          Math.abs(r.x - p.x) < 3.95,
+          Math.abs(r.x - p.x) < (oil ? 3.95 : 2.08),
       )
     } else {
       const r = p.target
@@ -293,9 +347,9 @@ export function stepItems(dt, racers, onHit) {
       else {
         const dx = r.x - p.x,
           dd = r.d - p.d
-        p.d += Math.sign(dd) * Math.min(Math.abs(dd), dt * 77)
-        p.x += Math.sign(dx) * Math.min(Math.abs(dx), dt * 23)
-        const age = 5 - p.life
+        p.d += Math.sign(dd) * Math.min(Math.abs(dd), dt * 106)
+        p.x += Math.sign(dx) * Math.min(Math.abs(dx), dt * 32)
+        const age = discLife - p.life
         const arc = Math.max(0, 1 - age / 0.48)
         render(
           p,
@@ -308,10 +362,12 @@ export function stepItems(dt, racers, onHit) {
       }
     }
     if (victim) {
-      victim.slow = oil ? 1.85 : 1.4
-      victim.spinOut = 0.81
+      if (p.kind !== 'Banana') {
+        victim.slow = oil ? 1.85 : 1.4
+        victim.spinOut = 0.81
+      }
       p.life = 0
-      onHit(victim, p.kind)
+      onHit(victim, p.kind, pool.indexOf(p), p.owner)
     }
     p.g.visible = p.life > 0
   }

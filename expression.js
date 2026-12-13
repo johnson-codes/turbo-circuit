@@ -79,6 +79,7 @@ export function reaction(head, cue, t, side = 1) {
 }
 export function resetFace(head) {
   const rig = rigs.get(head)
+  rig.checking = false
   rig.action = null
   rig.pose.fill(0)
   pose(head, rig.pose)
@@ -106,6 +107,7 @@ export function pose(head, values) {
   head.scale.copy(rig.baseScale).multiplyScalar(1 + emphasis)
   head.rotation.set(pitch, yaw, tilt, 'YXZ')
   head.position.x = -0.128 * sin(yaw)
+  head.position.y = 1.99 + 0.39 * emphasis
   const shoulders = head.parent?.getObjectByName('shoulders')
   if (shoulders) shoulders.rotation.y = yaw * 0.235
   for (const { s, lid, iris, brow } of rig.eyes) {
@@ -152,10 +154,17 @@ export function animateFace(
     cue = act?.cue || ''
   // Trigger on the dialogue cue, even when the player has muted the game.
   const talking = r.i === 0 && voice && cue && cue !== 'impact' && age < 4
-  const accent = talking ? pulse(age, 0, 0.2, 2.12, 2.7) : 0
+  if (check && !rig.checking) rig.checkStart = t
+  rig.checking = check
+  const turnAge = check ? t - rig.checkStart : age
+  const laugh = check || talking ? pulse(turnAge, 0.16, 0.39, 0.98, 1.34) : 0
+  const bounce = laugh * Math.sin(30 * turnAge)
+  const accent = check ? 1 : talking ? pulse(age, 0, 0.2, 2.12, 2.7) : 0
   const emphasis =
-    0.38 * accent + (talking ? 0.2 * pulse(age, 0, 0.16, 0.22, 0.43) : 0)
-  const cocky = talking || /^(taunt|pass|rival|lead|flip)/.test(cue)
+    0.65 * accent +
+    0.11 * bounce +
+    (talking || check ? 0.21 * pulse(turnAge, 0, 0.16, 0.22, 0.43) : 0)
+  const cocky = check || talking || /^(taunt|pass|rival|lead|flip)/.test(cue)
   const cock = cocky ? max(accent, pulse(age, 0, 0.28, 1.62, 2.51)) : 0
   const direction = check ? side : act?.side || side
   const shock = cue === 'impact' ? pulse(age, 0, 0.09, 0.52, 1.38) : 0
@@ -175,7 +184,8 @@ export function animateFace(
   const forward = menu
     ? 0.38 + 0.1 * sin(t * 1.37) - idleLook * 0.94 + 0.24 * cock
     : -turn * 0.34
-  const yaw = forward * (1 - away) + away * direction * (talking ? 2.48 : 2.04)
+  const yaw =
+    forward * (1 - away) + away * direction * (talking || check ? 2.59 : 2.04)
   const glance = check
     ? side
     : cocky
@@ -191,7 +201,10 @@ export function animateFace(
     0.7 * loss * (1 - accent) -
     0.65 * shock
   const curl = direction * cock * (0.88 + 0.36 * accent) + idleSmile * 0.82
-  const jaw = voice ? mouthOpen() : 0
+  const jaw = max(
+    voice || check ? mouthOpen() : 0,
+    0.46 * laugh + 0.38 * bounce,
+  )
   const blinkDelay = 2.85 + (k % 4) * 0.38
   const blink =
     pulse((t + k * 0.62) % blinkDelay, 1.17, 1.244, 1.27, 1.374) * (1 - shock)
@@ -202,7 +215,8 @@ export function animateFace(
   const target = [
     yaw,
     0.035 * sin(t * 2.7 + k) +
-      0.11 * cock -
+      0.11 * cock +
+      0.135 * bounce -
       0.13 * loss +
       0.18 * shock +
       0.065 * jaw -
@@ -217,7 +231,7 @@ export function animateFace(
     curl,
     max(jaw, shock * 0.91, joy * 0.31),
     blink,
-    boost ? 0.82 : 0.27 * abs(turn) + cock * 0.24,
+    max(0.78 * laugh, boost ? 0.82 : 0.27 * abs(turn) + cock * 0.24),
     wink,
     shock + 0.38 * air + 0.22 * joy,
     emphasis,
@@ -231,6 +245,7 @@ export function animateFace(
         : values[i] + (target[i] - values[i]) * (1 - Math.exp(-dt * rate))
   }
   pose(r.head, values)
+  r.head.position.y += menu ? 0.025 * sin(t * 3) : sin(t * 13 + r.i) * 0.018
 }
 
 // Reuse the live face for a small broadcast close-up. No second WebGL context.

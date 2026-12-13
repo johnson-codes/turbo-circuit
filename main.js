@@ -57,8 +57,8 @@ for (const [d, x] of [
   [length - 64, 0],
 ])
   props.push(prop('ramp', d, x))
-// Every gate offers all three choices. Rotate the lanes at the next gate.
-const lanes = ['Slick', 'Disc', 'Dash']
+// Every gate offers all four choices. Rotate the lanes at the next gate.
+const lanes = ['Slick', 'Disc', 'Dash', 'Banana']
 for (const [i, d] of [
   37,
   133,
@@ -69,8 +69,8 @@ for (const [i, d] of [
   586,
   length - 27,
 ].entries()) {
-  for (const [j, x] of [-6, 0, 6].entries())
-    props.push(pickup(d, x, lanes[(i + j) % 3]))
+  for (const [j, x] of [-6.9, -2.3, 2.3, 6.9].entries())
+    props.push(pickup(d, x, lanes[(i + j) % lanes.length]))
 }
 for (const [d, x] of [
   [64, 5],
@@ -271,6 +271,8 @@ function start() {
       slow: 0,
       spinOut: 0,
       nextPickup: 0,
+      peel: null,
+      dropAt: 0,
     })
     for (const w of r.wheels) w.rotation.set(0, 0, 0)
     r.root.rotation.set(0, 0, 0)
@@ -315,14 +317,23 @@ function rollover(r) {
   flash('', 0)
   return true
 }
+function peelPose(r, slip) {
+  const u = min(1, slip.age / 1.22)
+  r.root.rotation.y += slip.side * PI * 2 * u
+  const hop = clamp((slip.age - 0.33) / 0.83, 0, 1)
+  flipPose(r, { age: hop * 0.94, side: slip.side })
+  if (r.i) r.root.position.y += 1.7 * sin(PI * hop)
+}
 function recover(r, dt) {
   crash.age += dt
   const u = min(1, crash.age / 0.94)
-  r.y = 10.8 * u * (1 - u)
+  r.y = crash.peel
+    ? 1.7 * sin(PI * clamp((crash.age - 0.33) / 0.83, 0, 1))
+    : 10.8 * u * (1 - u)
   const w = min(1, crash.age / 1.38)
   r.x = crash.from * (1 - w * w * (3 - 2 * w))
   r.speed = 13 - 7 * u + max(0, crash.age - 0.94) * 13
-  if (u === 1 && !crash.landed) {
+  if (crash.age >= (crash.peel ? 1.16 : 0.94) && !crash.landed) {
     crash.landed = true
     audio.impact(1.32)
     shake = 0.32
@@ -363,17 +374,40 @@ function use() {
     audio.chord([440, 660, 880])
   } else {
     deploy(kind, player, racers)
-    flash(kind === 'Disc' ? 'DISC AWAY!' : 'SLICK DOWN!', 0.7)
+    flash(
+      kind === 'Disc'
+        ? 'DISC AWAY!'
+        : kind === 'Banana'
+          ? 'PEEL DROPPED!'
+          : 'SLICK DOWN!',
+      0.7,
+    )
   }
 }
 $('#item').onclick = () => {
   if (state === 'race') use()
 }
-function hit(r, kind) {
+function hit(r, kind, slot, owner) {
+  if (kind === 'Disc') reel.discHit(time, r, slot)
+  if (kind === 'Banana') {
+    if (r === player) {
+      if (!rollover(r)) return
+      crash.peel = true
+    } else {
+      r.peel = { age: 0, side: r.x > 0 ? -1 : 1 }
+      r.slow = 2.4
+      r.spinOut = 0
+      reaction(r.head, 'impact', clock)
+    }
+    burst(r, 25, 0xffdf22)
+    if (owner !== player && r !== player) return
+    audio.rush(0.56, 2450, 440, 0.68)
+  }
+
   burst(r, 18, kind === 'Slick' ? 0xb558ff : 0xff9428)
   audio.impact(0.72)
   eventLabel(kind.toUpperCase() + ' HIT  •  ' + r.name)
-  reel.mark(time + 0.27, kind + ' hit', 10)
+  reel.mark(time + 0.27, kind + ' hit • ' + r.name, 10, r.i)
 }
 // Resolve a contested lane by crossing time within the physics step.
 function collect(dt) {
@@ -385,7 +419,7 @@ function collect(dt) {
       if (r.finish || r.d < 0 || (r.i ? time < r.nextPickup : crash || item))
         continue
       const dx = Math.abs(r.x - p.x)
-      if (dx > (r.i ? 1.65 : 3) || (dx === 3 && p.x !== 0)) continue
+      if (dx > (r.i ? 1.38 : 2.3) || (dx === 2.3 && r.x < p.x)) continue
       const gap = (r.d % length) - p.d
       if (gap < 0 || gap >= r.speed * dt) continue
       const arrival = 1 - gap / (r.speed * dt)
@@ -398,6 +432,8 @@ function collect(dt) {
     p.g.visible = false
     p.cool = 4
     if (first.i) {
+      if (p.kind === 'Banana' && difficulty() !== 'Easy')
+        first.dropAt = time + 1.15
       first.nextPickup = time + 3.6
       if (Math.abs(first.d - player.d) < 55) burst(first, 6, 0x56ffff)
     } else {
@@ -577,7 +613,19 @@ function update(dt) {
     for (const r of racers) {
       if (r.finish) continue
       const old = r.d
-      if (r.i) rivalStep(r, racers, dt, time, sin(slope(r.d)))
+      if (r.i) {
+        if (r.peel) {
+          const slip = r.peel
+          slip.age += dt
+          r.x += slip.side * dt * 5 * Math.max(0, 1 - slip.age)
+          r.speed = Math.max(5, r.speed - dt * 49)
+          if (slip.age >= 1.24) r.peel = null
+        } else rivalStep(r, racers, dt, time, sin(slope(r.d)))
+        if (r.dropAt && time >= r.dropAt && !r.peel && !r.y) {
+          deploy('Banana', r, racers)
+          r.dropAt = 0
+        }
+      }
       r.d += r.speed * dt
       if (r.i || !crash) interact(r, old, dt)
       if (r.d >= 3 * length) {
@@ -614,12 +662,13 @@ function update(dt) {
         wheel.rotation.y = r.i ? 0 : -steer * 0.25 + drift * 0.13
     }
     r.root.rotation.z = r.trick ? min(1, r.spin / 0.82) * 2 * PI : 0
+    if (r.peel) peelPose(r, r.peel)
     if (!r.i) {
       r.root.rotation.y -= steer * 0.14 + drift * 0.29
 
-      if (crash) flipPose(r, crash)
+      if (crash?.peel) peelPose(r, crash)
+      else if (crash) flipPose(r, crash)
     }
-    r.head.position.y = 1.99 + sin(clock * 13 + r.i) * 0.018
   }
   rank = [...racers].sort((a, b) => b.d - a.d || a.finish - b.finish)
   if (state === 'race') {
@@ -880,7 +929,7 @@ $('#help').onclick = () =>
           '<div class="row"><span>' + a + '</span><span>' + b + '</span></div>',
       )
       .join('') +
-      '<p>Follow a rival closely for 1.5 seconds to earn a slipstream boost. Steer into bends to stay off the walls. Release a drift above 25% for a boost.</p><p>Hit orange ramps and flip for a landing boost. Smash crates at turbo speed or with a shield to avoid slowing down.</p><p>First across takes the pickup. Use E to free your slot. Purple drop — leave a slick. Orange disc — throw at a rival. Blue shield — turbo and protection.</p>',
+      '<p>Follow a rival closely for 1.5 seconds to earn a slipstream boost. Steer into bends to stay off the walls. Release a drift above 25% for a boost.</p><p>Hit orange ramps and flip for a landing boost. Smash crates at turbo speed or with a shield to avoid slowing down.</p><p>First across takes the pickup. Use E to free your slot. Purple drop — leave a slick. Orange disc — throw at a rival. Blue shield — turbo and protection. Yellow peel — drop a skid trap. Jump or shield to avoid it.</p>',
     [['Got it', home]],
   )
 $('#start').onclick = start
@@ -952,7 +1001,10 @@ function taunt() {
 }
 function press(k) {
   keys.add(k)
-  if (k === 'KeyQ' && state === 'race') checkSide()
+  if (k === 'KeyQ' && state === 'race' && !crash) {
+    checkSide()
+    if (!speaking()) audio.speak(names.indexOf(player.name), 'giggle')
+  }
   if (k === 'KeyE' && state === 'race') use()
   if (k === 'Space' && state === 'race' && player.vy) flip()
   if (k === 'KeyT' && state === 'race') taunt()
@@ -1006,8 +1058,6 @@ function loop(now) {
     }
     if (state === 'menu') {
       rotateGarage()
-
-      player.head.position.y = 1.99 + 0.025 * sin(clock * 3)
     }
     if (state === 'race' || state === 'count') {
       for (
@@ -1066,6 +1116,7 @@ function loop(now) {
     weatherFrame(camera, clock)
     updateFans(camera)
     renderer.render(scene, camera)
+    if (state === 'race') reel.hitView(time, racers, props)
     if (state === 'race' || state === 'count') {
       const focus = crash || held('KeyQ') ? player : speaking()
       if (focus) portrait(renderer, focus.head)

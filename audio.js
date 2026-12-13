@@ -258,7 +258,8 @@ export async function speak(driver, cue) {
     voiceAnalyser.fftSize = 256
     dialogue.connect(voiceAnalyser).connect(ctx.destination)
   }
-  const path = import.meta.env.BASE_URL + 'voices/' + driver + '-' + cue + '.mp3'
+  const path =
+    import.meta.env.BASE_URL + 'voices/' + driver + '-' + cue + '.mp3'
   try {
     if (!clips.has(path))
       clips.set(
@@ -277,6 +278,13 @@ export async function speak(driver, cue) {
     line.onended = () => {
       if (speech === line) {
         speech = null
+        if (
+          /^(lead|taunt|pass)/.test(cue) &&
+          enabled &&
+          request === generation
+        ) {
+          speak(driver, 'giggle')
+        }
         target(master.gain, enabled ? 0.55 : 0, 0.17)
       }
       line.disconnect()
