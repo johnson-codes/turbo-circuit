@@ -31,11 +31,43 @@
       </h1>
       <div class="details">3 LAPS <b>★</b> 8 RACERS</div>
       <button class="start" id="start"><i>▶</i> START RACE</button>
+      <button class="help" id="customize">Garage</button>
       <button class="help" id="help">How to play</button>
     </main>
+    <section id="garage" hidden>
+      <h2>GARAGE</h2>
+      <div id="drivers"></div>
+      <div class="picker">
+        <label>Avatar</label
+        ><button data-step="-1" aria-label="Previous Avatar">‹</button
+        ><strong id="style"></strong
+        ><button data-step="1" aria-label="Next Avatar">›</button>
+      </div>
+      <div class="picker">
+        <label>Kart</label
+        ><button data-step="-1" aria-label="Previous Kart">‹</button
+        ><strong id="body"></strong
+        ><button data-step="1" aria-label="Next Kart">›</button>
+      </div>
+      <div class="picker">
+        <label>Tires</label
+        ><button data-step="-1" aria-label="Previous Tires">‹</button
+        ><strong id="tires"></strong
+        ><button data-step="1" aria-label="Next Tires">›</button>
+      </div>
+      <div class="picker">
+        <label>Weather</label><button id="weather">Afternoon</button>
+      </div>
+      <div class="paintLabel">Paint <span id="paintName"></span></div>
+      <div id="paints"></div>
+      <button id="raceNow" class="start">▶ START RACE</button
+      ><button id="back">Back to menu</button>
+    </section>
     <section id="hud" hidden>
       <div id="place"></div>
       <div id="lap"></div>
+      <div id="clock"></div>
+      <div id="event"></div>
       <canvas id="map" width="300" height="300"></canvas>
       <div id="speed"></div>
       <div id="item"></div>
@@ -53,7 +85,15 @@
         </div>
       </div>
     </section>
+    <section id="film" hidden>
+      <header id="reel"></header>
+      <h2 id="clip"></h2>
+      <button id="skip">Results ›</button>
+      <div id="progress"></div>
+    </section>
+    <div id="talk" hidden></div>
     <aside hidden></aside>
+    <canvas id="confetti" hidden></canvas>
     <script type="module" src="/main.js"></script>
   </body>
 </html>

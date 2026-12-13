@@ -1,0 +1,143 @@
+import { camera, put, frame } from './world.js'
+import * as audio from './audio.js'
+const $ = (s) => document.querySelector(s)
+const film = $('#film')
+const frames = [],
+  events = []
+let clips = [],
+  playing = 0,
+  elapsed = 0,
+  actors,
+  objects,
+  done
+export function resetFilm() {
+  frames.length = events.length = 0
+  film.hidden = true
+}
+export function mark(t, label, score) {
+  if (t > 1 && !events.some((e) => e.label === label && t - e.t < 3))
+    events.push({ t, label, score })
+}
+// Cache the race at 20 Hz. Playback only moves render objects, never simulation state.
+export let jet = 0
+export function capture(t, racers, props, boost) {
+  if (
+    t < 0 ||
+    (!racers[0].finish && frames.length && frames.at(-1).t + 0.049 > t)
+  )
+    return
+  frames.push({
+    boost,
+    t,
+    cars: racers.map((r) => [
+      r.d,
+      r.x,
+      r.y,
+      r.speed,
+      r.root.rotation.x,
+      r.root.rotation.y,
+      r.root.rotation.z,
+      !r.finish || !r.i,
+      ...r.root.position.toArray(),
+    ]),
+    items: props.map((p) => p.g.visible),
+  })
+}
+export function cut(racers, props, onEnd) {
+  actors = racers
+  objects = props
+  done = onEnd
+  const end = frames.at(-1).t
+  const chosen = [{ t: end - 0.78, label: 'Finish line' }]
+  const candidates = [
+    ...events,
+    { t: 2.1, label: 'Off the grid', score: 2 },
+    { t: end * 0.48, label: 'On the chase', score: 1 },
+  ].sort((a, b) => b.score - a.score)
+  for (const e of candidates) {
+    if (chosen.length === 3) break
+    if (!chosen.some((c) => c.label === e.label || Math.abs(c.t - e.t) < 3.4))
+      chosen.push(e)
+  }
+  clips = chosen.sort((a, b) => a.t - b.t)
+  watch()
+}
+export function watch() {
+  playing = elapsed = 0
+  film.hidden = false
+  $('#skip').onclick = stop
+  audio.chord([196, 294, 392])
+  play(0)
+}
+export function stop() {
+  if (film.hidden) return
+  film.hidden = true
+  audio.sound(0, 0, false)
+  done()
+}
+export function play(dt) {
+  elapsed += dt
+  if (elapsed >= 3.3) {
+    elapsed = 0
+    playing++
+    if (playing === clips.length) {
+      stop()
+      return
+    }
+    audio.note(280, 0.3, 65, 0, 0.27, 'triangle')
+  }
+  const clip = clips[playing],
+    last = playing === clips.length - 1
+  const t = Math.max(0, clip.t + (elapsed - 1.65) * (last ? 0.47 : 0.62))
+  const idx = frames.findIndex((f) => f.t >= t)
+  const b = frames[idx < 0 ? frames.length - 1 : idx],
+    a = frames[Math.max(0, (idx < 0 ? frames.length - 1 : idx) - 1)]
+  const f = Math.min(1, (t - a.t) / (b.t - a.t || 1))
+  const mix = (i, k) => a.cars[i][k] + (b.cars[i][k] - a.cars[i][k]) * f
+  for (let i = 0; i < actors.length; i++) {
+    const { root, shade } = actors[i]
+    root.visible = shade.visible = b.cars[i][7]
+    for (const wheel of actors[i].wheels) wheel.rotation.x = -mix(i, 0) / 0.43
+    root.position.set(mix(i, 8), mix(i, 9), mix(i, 10))
+    put(shade, mix(i, 0), mix(i, 1), 0.035)
+    const angle = b.cars[i][5] - a.cars[i][5]
+    root.rotation.set(
+      mix(i, 4),
+      a.cars[i][5] + Math.atan2(Math.sin(angle), Math.cos(angle)) * f,
+      a.cars[i][6] +
+        Math.atan2(
+          Math.sin(b.cars[i][6] - a.cars[i][6]),
+          Math.cos(b.cars[i][6] - a.cars[i][6]),
+        ) *
+          f,
+      'YXZ',
+    )
+  }
+  objects.forEach((p, i) => (p.g.visible = b.items[i]))
+  const d = mix(0, 0),
+    x = mix(0, 1),
+    target = frame(d, x).v
+  target.y += mix(0, 2)
+  target.y += 1.21
+  const side = x > 0 ? -1 : 1
+  const point = last
+    ? frame(d + 6.4, x + side * (4 - elapsed * 0.9)).v
+    : playing === 0
+      ? frame(d + 4 - elapsed * 2.4, x + side * 6.2).v
+      : frame(d - 6, x + side * 4.5).v
+  point.y += last
+    ? 1.35
+    : playing === 0
+      ? 2.1 + mix(0, 2) * 0.62
+      : 6.2 - elapsed * 0.95
+  camera.position.copy(point)
+  camera.lookAt(target)
+  camera.fov = camera.aspect < 1 ? 65 : 41
+  camera.updateProjectionMatrix()
+  $('#clip').textContent = clip.label
+  $('#reel').textContent =
+    'RACE HIGHLIGHTS   •   0' + (playing + 1) + ' / 0' + clips.length
+  $('#progress').style.width = (100 * elapsed) / 3.3 + '%'
+  jet = b.boost
+  audio.sound(mix(0, 3), false, true, true, jet)
+}

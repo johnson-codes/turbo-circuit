@@ -306,3 +306,299 @@ small {
     font-size: 15px;
   }
 }
+#customize {
+  color: #ffdf2e;
+  margin-right: 0.35em;
+}
+#garage {
+  position: absolute;
+  top: 50%;
+  left: 4%;
+  transform: translateY(-50%);
+  width: min(42vw, 450px);
+  max-height: 96vh;
+  overflow: auto;
+  touch-action: pan-y;
+  background: #0a2049f5;
+  border: 3px solid #fff9;
+  box-shadow: 0 10px 28px #03172d70;
+  border-radius: 24px;
+  padding: 1em 1.25em;
+  text-align: center;
+  font-size: clamp(15px, 2.5vh, 21px);
+}
+#garage h2 {
+  margin-bottom: 0.22em;
+}
+#drivers,
+#paints {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.34em;
+  margin-bottom: 0.55em;
+}
+#drivers button,
+#paints button {
+  border: 2px solid transparent;
+  background: #294676;
+  padding: 0.1em;
+  border-radius: 0.6em;
+  font-size: 0.88em;
+}
+#drivers canvas {
+  display: block;
+  height: clamp(35px, 7vh, 76px);
+  max-width: 100%;
+  margin: auto;
+  transform: scaleY(-1);
+}
+#drivers [aria-pressed='true'],
+#paints [aria-pressed='true'] {
+  border-color: #ffdf2e;
+  color: #ffdf2e;
+  box-shadow: 0 0 0 2px #ffe52c;
+}
+.picker,
+.paintLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #ffffff36;
+  padding: 0.33em 0;
+}
+.picker label,
+.paintLabel {
+  color: #a7c7ed;
+  text-align: left;
+}
+.picker label {
+  width: 26%;
+}
+.picker strong {
+  width: 46%;
+}
+.picker button {
+  width: 1.4em;
+  height: 1.3em;
+  line-height: 1em;
+  font-size: 1.2em;
+  background: #284878;
+}
+#paints {
+  grid-template-columns: repeat(8, 1fr);
+  margin: 0.45em 0 1em;
+  gap: 0.46em;
+}
+#paints button {
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+#paints [aria-pressed='true'] {
+  border-color: #fff;
+}
+#paintName {
+  color: white;
+}
+#garage .start {
+  font-size: 1.33em;
+}
+#back {
+  margin-top: 0.9em;
+  background: none;
+  box-shadow: none;
+}
+#confetti {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+}
+#clock,
+#event {
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.25em 0.8em;
+  border-radius: 12px;
+  background: #081c41dc;
+  font-variant-numeric: tabular-nums;
+}
+#clock {
+  top: 4%;
+  font-size: 1.16em;
+}
+#event {
+  top: 17%;
+  color: #ffdf2e;
+  letter-spacing: 0.06em;
+}
+#event:empty {
+  display: none;
+}
+#speed em {
+  display: inline-block;
+  color: #ffdf2e;
+  font-size: 0.72em;
+  margin-right: 0.4em;
+}
+#speed progress {
+  display: block;
+  height: 6px;
+  width: 100%;
+  accent-color: #ffcb14;
+}
+@media (max-width: 740px) {
+  #clock {
+    top: 4.5em;
+    font-size: 0.85em;
+  }
+  #event {
+    top: 25%;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #garage {
+    width: 94%;
+    left: 3%;
+    top: 1%;
+    transform: none;
+    max-height: 49vh;
+    font-size: 15px;
+    padding: 0.48em 1em;
+  }
+  #garage h2 {
+    font-size: 1.3em;
+  }
+  #drivers {
+    grid-template-columns: repeat(8, 1fr);
+  }
+  #drivers canvas {
+    height: 4vh;
+  }
+  #garage #paints button {
+    height: 3.5vh;
+    width: 3.5vh;
+  }
+  #garage .start {
+    display: inline-block;
+    font-size: 1em;
+  }
+  #garage #back {
+    margin-top: 0;
+  }
+  body:has(#garage:not([hidden])) nav {
+    display: none;
+  }
+}
+#film {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    #03132bcc,
+    transparent 22%,
+    transparent 68%,
+    #03132bf0
+  );
+  pointer-events: none;
+}
+#film header {
+  position: absolute;
+  top: 5%;
+  left: 4%;
+  letter-spacing: 0.14em;
+  color: #ffdf26;
+}
+#film h2 {
+  position: absolute;
+  left: 4%;
+  bottom: 6%;
+  font-size: clamp(28px, 6vw, 72px);
+  text-transform: uppercase;
+  color: white;
+  text-shadow: 0 3px 5px #061528;
+}
+#skip {
+  position: absolute;
+  right: 4%;
+  bottom: 4%;
+  padding: 0.5em 1em;
+  pointer-events: auto;
+}
+#progress {
+  position: absolute;
+  height: 5px;
+  background: #ffdc21;
+  bottom: 0;
+}
+#talk {
+  position: absolute;
+  bottom: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.48em 1em;
+  border-radius: 14px;
+  background: #071b40ed;
+  font-size: clamp(16px, 2.9vh, 24px);
+  text-align: center;
+  border-left: 5px solid gold;
+  pointer-events: none;
+}
+@media (pointer: coarse) {
+  #talk {
+    bottom: 145px;
+  }
+}
+#weather {
+  width: 73%;
+  font-size: 0.95em;
+  height: 1.62em;
+}
+#weather:after {
+  content: '  ›';
+  color: #ffdd25;
+}
+#garage {
+  overscroll-behavior: contain;
+}
+#garage * {
+  touch-action: pan-y;
+}
+
+@media (min-aspect-ratio: 1/1) {
+  aside.standings {
+    place-items: center start;
+    padding-left: 4%;
+    background: linear-gradient(90deg, #04163880, transparent 56%);
+    backdrop-filter: none;
+  }
+  .standings article {
+    width: min(43vw, 440px);
+  }
+  .standings:not([hidden]) ~ #confetti {
+    z-index: 7;
+  }
+  body:has(aside.standings:not([hidden])) #talk {
+    left: 73%;
+    z-index: 5;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  body:has(aside.standings:not([hidden])) #talk {
+    top: 1%;
+    bottom: auto;
+    z-index: 5;
+    width: max-content;
+    max-width: 94%;
+  }
+  aside.standings article {
+    max-height: 80vh;
+  }
+}
+#streaks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
