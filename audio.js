@@ -140,7 +140,7 @@ export function impact(power = 1) {
 }
 export function sound(
   speed,
-  drift,
+  scrub = 0,
   active,
   gas = false,
   boost = false,
@@ -177,8 +177,8 @@ export function sound(
   target(whine.level, level * speed * 0.00038)
   target(road.level, active && !air ? speed * 0.004 : 0)
   target(road.cut, 260 + speed * 24)
-  target(skid.level, active && drift && !air ? 0.78 : 0)
-  target(skid.cut, 920 + speed * 10 + 130 * Math.sin(t * 24))
+  target(skid.level, active && !air ? 0.78 * scrub ** 2 : 0)
+  target(skid.cut, 800 + 190 * scrub + speed * 10 + 130 * Math.sin(t * 24))
   target(stands.level, level * (0.125 + 0.045 * Math.sin(t * 2.8)))
   target(stands.pan, 0.48)
   for (const [i, rival] of rivals.entries()) {

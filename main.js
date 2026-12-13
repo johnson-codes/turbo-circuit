@@ -1,3 +1,4 @@
+import { tireLoad, wheelPose, clearTires, tireFX } from './tires.js'
 import * as rewards from './rewards.js'
 import { setupDifficulty, rivalStep, difficulty } from './difficulty.js'
 import {
@@ -171,34 +172,6 @@ function eventLabel(text, duration = 1.4) {
   $('#event').textContent = text
   eventEnd = clock + duration
 }
-const tracks = new T.InstancedMesh(
-  new T.PlaneGeometry(0.21, 1.48).rotateX(-PI / 2),
-  new T.MeshBasicMaterial({
-    color: 0x101016,
-    transparent: true,
-    opacity: 0.54,
-    depthWrite: false,
-  }),
-  300,
-)
-tracks.frustumCulled = false
-tracks.count = 0
-scene.add(tracks)
-let trace = 0,
-  lastMark = -10
-const tread = new T.Object3D()
-function skid(r) {
-  if (r.y || r.d - lastMark < 0.72) return
-  lastMark = r.d
-  for (const side of [-1, 1]) {
-    put(tread, r.d - 1, r.x + side - 0.36 * drift, 0.049)
-    tread.rotation.y -= steer * 0.17
-    tread.updateMatrix()
-    tracks.setMatrixAt(trace++ % 300, tread.matrix)
-    tracks.count = min(300, trace)
-  }
-  tracks.instanceMatrix.needsUpdate = true
-}
 const keys = new Set(),
   held = (...codes) => codes.some((k) => keys.has(k))
 const particles = Array.from({ length: 150 }, () => ({
@@ -244,8 +217,9 @@ function start() {
   $('#garage').hidden = true
   crash = null
   safeUntil = 0
-  tracks.count = trace = draft = bestJump = launch = 0
-  lastMark = -100
+  clearTires()
+  cornerView = 0
+  draft = bestJump = launch = 0
   prevPlace = 8
   leadSince = null
   nextBoast = 0
@@ -272,6 +246,8 @@ function start() {
       finish: 0,
       slow: 0,
       spinOut: 0,
+      scrub: 0,
+      lean: 0,
       nextPickup: 0,
       peel: null,
       dropAt: 0,
@@ -584,9 +560,9 @@ function drive(dt) {
   }
   if (drift) {
     charge = min(2, charge + dt)
-    burst(r, 2, charge > 1.3 ? 0xffaa00 : 0x35ffff, 0.24)
+    if (charge >= 1.3 && charge - dt < 1.3) burst(r, 2, 0xffaa00, 0.24)
   }
-  if (drift || (brake && r.speed > 17)) skid(r)
+
   const towing =
     !boost &&
     r.speed > 16 &&
@@ -620,6 +596,7 @@ function drive(dt) {
     r.speed *
     r.speed *
     ($('#weather').textContent === 'Rain' ? 0.143 : 0.119)
+  tireLoad(r, dt, steer, drift, brake, slip)
   r.x +=
     dt *
     (min(1, r.speed / 12) * (steer * (drift ? 6 : 10) + drift * 1.7) + slip)
@@ -636,6 +613,7 @@ function drive(dt) {
     }
   }
 }
+let cornerView = 0
 function update(dt) {
   if (crash && crash.age < 0.94) dt *= 0.52
   time += dt
@@ -710,6 +688,7 @@ function update(dt) {
     if (!r.i) {
       r.root.rotation.y -= steer * 0.14 + drift * 0.29
 
+      wheelPose(r, time, !crash && !r.y && !r.vy)
       if (crash?.peel) peelPose(r, crash)
       else if (crash) flipPose(r, crash)
     }
@@ -747,11 +726,15 @@ function update(dt) {
     return
   }
   const r = player
-  const back = frame(r.d - 7.35, r.x * 0.93).v,
+  cornerView +=
+    ((state === 'race' && !crash ? r.scrub : 0) - cornerView) *
+    (1 - Math.exp(-dt * 6))
+  const distance = 7.35 + cornerView * 1.25
+  const back = frame(r.d - distance, r.x * 0.93).v,
     front = frame(r.d + 7, r.x * 0.79).v
   camera.position.copy(back)
   // Match the height at the camera, not just the kart. Keep clearance over crests.
-  const horizon = elevation(r.d + 7) - elevation(r.d - 7.35)
+  const horizon = elevation(r.d + 7) - elevation(r.d - distance)
   const clearance = Math.max(
     back.y + 4.15,
     elevation(r.d) + 3.98 - horizon * 0.51,
@@ -760,7 +743,7 @@ function update(dt) {
   // Project through an anchor above the kart to keep framing stable on tight turns.
   const reach = back.distanceTo(r.root.position)
   const aim = r.root.position.clone()
-  aim.y += 1.24 + reach * 0.152
+  aim.y += 1.24 + reach * 0.152 - 0.76 * cornerView
   front.lerp(aim, 0.69)
   front.y = aim.y + (aim.y - camera.position.y) * 0.31
 
@@ -845,7 +828,7 @@ function modal(title, body, actions) {
 function home() {
   resetItems()
   clearShow()
-  tracks.count = 0
+  clearTires()
   $('#garage').hidden = true
   reel.resetFilm()
   crash = null
@@ -872,7 +855,7 @@ function finish() {
   rewards.finish(player.finish)
   state = 'replay'
   hud.hidden = true
-  tracks.count = 0
+  clearTires()
   hush()
   particles.forEach((p) => {
     p.life = 0
@@ -1147,7 +1130,7 @@ function loop(now) {
     if (state !== 'replay')
       audio.sound(
         player.speed || 0,
-        drift,
+        player.scrub,
         state === 'race',
         held('ArrowUp', 'KeyW'),
         boost,
@@ -1171,6 +1154,14 @@ function loop(now) {
       state === 'race' ? crash : null,
       replaying ? reel.jet : state === 'race' ? boost : 0,
       rewards.trailColor(),
+    )
+    tireFX(
+      player,
+      dt,
+      clock,
+      replaying ? reel.scrub : state === 'race' ? player.scrub : 0,
+      replaying ? reel.lean : player.lean,
+      $('#weather').textContent === 'Rain',
     )
     weatherFrame(camera, clock)
     updateFans(camera)

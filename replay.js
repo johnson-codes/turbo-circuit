@@ -26,7 +26,9 @@ export function mark(t, label, score, focus = 0) {
     events.push({ t, label, score, focus })
 }
 // Cache the race at 20 Hz. Playback only moves render objects, never simulation state.
-export let jet = 0
+export let jet = 0,
+  scrub = 0,
+  lean = 0
 export function capture(t, racers, props, boost) {
   if (
     t < 0 ||
@@ -35,6 +37,8 @@ export function capture(t, racers, props, boost) {
     return
   frames.push({
     boost,
+    scrub: racers[0].scrub,
+    lean: racers[0].lean,
     t,
     cars: racers.map((r) => [
       r.d,
@@ -153,8 +157,10 @@ export function play(dt) {
   $('#reel').textContent =
     'RACE HIGHLIGHTS   •   0' + (playing + 1) + ' / 0' + clips.length
   $('#progress').style.width = (100 * elapsed) / 3.3 + '%'
+  scrub = b.scrub
+  lean = b.lean
   jet = b.boost
-  audio.sound(mix(0, 3), false, true, true, jet)
+  audio.sound(mix(0, 3), scrub, true, true, jet)
 }
 
 // A delayed second view of the recorded hit. Keep the live race clock running.
