@@ -1,3 +1,5 @@
+import { animateFace, resetFace, reaction, portrait } from './expression.js'
+import { speaking } from './show.js'
 import { exhaust, impactView, flipPose } from './effects.js'
 import { garage } from './garage.js'
 import * as reel from './replay.js'
@@ -126,7 +128,7 @@ const bubble = new T.Mesh(
 bubble.position.y = 1.18
 player.root.add(bubble)
 bubble.visible = false
-const rotateGarage = garage(racers, bubble, title, home, start)
+const rotateGarage = garage(racers, bubble, title, home, start, () => clock)
 let draft = 0,
   prevPlace = 8,
   eventEnd = 0,
@@ -235,7 +237,7 @@ function start() {
     })
     for (const w of r.wheels) w.rotation.set(0, 0, 0)
     r.root.rotation.set(0, 0, 0)
-    r.head.rotation.set(0, 0, 0)
+    resetFace(r.head)
   })
   props.forEach((p) => {
     p.g.visible = true
@@ -268,6 +270,8 @@ function rollover(r) {
   boost = drift = charge = steer = draft = launch = r.vy = 0
   r.speed = 13
   audio.collision()
+  hush()
+  reaction(r.head, 'impact', clock)
   reel.mark(time + 0.46, 'Barrel roll', 14)
   burst(r, 42, 0xffb22a, 0.35)
   eventLabel('IMPACT CAM', 1.85)
@@ -550,7 +554,7 @@ function update(dt) {
     r.root.rotation.z = r.trick ? min(1, r.spin / 0.82) * 2 * PI : 0
     if (!r.i) {
       r.root.rotation.y -= steer * 0.14 + drift * 0.29
-      r.head.rotation.z = -steer * 0.12
+
       if (crash) flipPose(r, crash)
     }
     r.head.position.y = 1.99 + sin(clock * 13 + r.i) * 0.018
@@ -559,12 +563,27 @@ function update(dt) {
   if (state === 'race') {
     const place = rank.indexOf(player) + 1
     if (!crash && place < prevPlace) {
+      player.lookSide = player.x > rank[place].x ? 1 : -1
       reel.mark(time, 'Overtake', 9)
       eventLabel('PASS  +' + (prevPlace - place))
       say(player, place === 1 ? 'lead' : 'pass', clock)
       audio.note(330, 0.18, 660, 0, 0.11)
-    } else if (!crash && place > prevPlace) say(rank[place - 2], 'rival', clock)
+    } else if (!crash && place > prevPlace) {
+      const rival = rank[place - 2]
+      rival.lookSide = rival.x > player.x ? 1 : -1
+      say(rival, 'rival', clock)
+    }
     prevPlace = place
+    for (const r of racers) {
+      animateFace(r, clock, dt, {
+        turn: r.i ? 0 : steer,
+        air: r.y > 0.7,
+        boost: !r.i && boost,
+        voice: speaking() === r,
+        check: !r.i && !crash && held('KeyQ'),
+        side: r.lookSide || 1,
+      })
+    }
     reel.capture(time, racers, props, boost)
   }
   if (player.finish) {
@@ -679,7 +698,7 @@ function home() {
     r.root.visible = r.shade.visible = true
     for (const w of r.wheels) w.rotation.set(0, 0, 0)
     r.root.rotation.set(0, 0, 0)
-    r.head.rotation.z = 0
+    resetFace(r.head)
   })
   particles.forEach((p) => {
     p.life = 0
@@ -786,6 +805,7 @@ $('#help').onclick = () =>
       ['Steer', 'A / D　or　← / →'],
       ['Drift through a turn', 'Hold Space'],
       ['Use item / aerial flip', 'E'],
+      ['Look over your shoulder', 'Hold Q'],
       ['Trash talk', 'T or Taunt'],
       ['Pause', 'Esc'],
     ]
@@ -820,11 +840,26 @@ let banter = 0
 $('#taunt').onclick = () => {
   if (state === 'race') taunt()
 }
+function checkSide() {
+  const nearby = racers
+    .slice(1)
+    .filter((r) => !r.finish)
+    .sort((a, b) => abs(a.d - player.d) - abs(b.d - player.d))[0]
+  player.lookSide =
+    nearby && abs(nearby.d - player.d) < 22
+      ? nearby.x > player.x
+        ? -1
+        : 1
+      : -(player.lookSide || -1)
+}
 function taunt() {
+  if (crash) return
+  checkSide()
   say(player, 'taunt' + ((banter++ % 3) + 1), clock, true)
 }
 function press(k) {
   keys.add(k)
+  if (k === 'KeyQ' && state === 'race') checkSide()
   if (k === 'KeyE' && state === 'race') use()
   if (k === 'KeyT' && state === 'race') taunt()
   if (k === 'Escape' || k === 'KeyP') {
@@ -874,13 +909,10 @@ function loop(now) {
     if (state === 'replay') reel.play(dt)
     if (state === 'results') {
       racers[1].root.visible = racers[1].shade.visible = false
-      player.head.rotation.y = 0.21 + 0.18 * sin(clock * 2.2)
-      player.head.rotation.z = 0.055 * sin(clock * 3.4)
     }
     if (state === 'menu') {
       rotateGarage()
-      player.head.rotation.y = 0.12 * sin(clock * 1.4) + 0.21
-      player.head.rotation.z = 0.04 * sin(clock * 2)
+
       player.head.position.y = 1.99 + 0.025 * sin(clock * 3)
     }
     if (state === 'race' || state === 'count') {
@@ -911,6 +943,14 @@ function loop(now) {
         p.m.visible =
           p.life > 0 && p.m.position.distanceToSquared(camera.position) > 4
       }
+    if (['menu', 'count', 'results'].includes(state)) {
+      for (const r of racers)
+        if (r.root.visible)
+          animateFace(r, clock, dt, {
+            menu: state !== 'count',
+            voice: speaking() === r || (!r.i && !$('#garage').hidden),
+          })
+    }
     bubble.visible = shield > 0 && state === 'race'
     if (state !== 'replay')
       audio.sound(
@@ -935,6 +975,10 @@ function loop(now) {
     weatherFrame(camera, clock)
     updateFans(camera)
     renderer.render(scene, camera)
+    if (state === 'race' || state === 'count') {
+      const focus = crash || held('KeyQ') ? player : speaking()
+      if (focus) portrait(renderer, focus.head)
+    }
   }
   requestAnimationFrame(loop)
 }

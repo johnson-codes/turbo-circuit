@@ -1,3 +1,4 @@
+import { rigFace } from './expression.js'
 import { atmosphere, grove } from './environment.js'
 export let weatherFrame
 import { buildFans } from './fans.js'
@@ -307,12 +308,14 @@ export function kart(n, { paint = n, body = 0, tires = 0, style = 0 } = {}) {
   box(p, c, 0, 1.24, 1.1, 2, 0.15, 0.47, 0.07)
   box(p, white, 0, 1.25, 1.1, 0.36, 0.16, 0.48, 0.03)
   ball(p, navy, 0, 1, 0.45, 0.63, 0.58, 0.38)
-  ball(p, c, 0, 1.16, 0.07, 0.51, 0.6, 0.42)
-  ball(p, 0x252932, 0, 1.35, -0.16, 0.41, 0.44, 0.27)
-  tube(p, 0x242633, 0, 1.608, 0, 0.371, 0.22)
+  const shoulders = group(root)
+  shoulders.name = 'shoulders'
+  ball(shoulders, c, 0, 1.16, 0.07, 0.51, 0.6, 0.42)
+  ball(shoulders, 0x252932, 0, 1.35, -0.16, 0.41, 0.44, 0.27)
+  tube(shoulders, 0x242633, 0, 1.608, 0, 0.371, 0.22)
   for (const s of [-1, 1]) {
     box(
-      p,
+      shoulders,
       0x11141b,
       s * 0.22,
       1.375,
@@ -322,11 +325,22 @@ export function kart(n, { paint = n, body = 0, tires = 0, style = 0 } = {}) {
       0.068,
       0.029,
     ).rotation.z = -s * 0.18
-    box(p, 0xb8bec2, s * 0.222, 1.37, -0.455, 0.135, 0.105, 0.044, 0.018)
-    ball(p, c, s * 0.434, 1.43, -0.02, 0.218, 0.22, 0.247)
-    ball(p, 0xf1ebe0, s * 0.45, 1.46, -0.04, 0.219, 0.065, 0.248)
+    box(
+      shoulders,
+      0xb8bec2,
+      s * 0.222,
+      1.37,
+      -0.455,
+      0.135,
+      0.105,
+      0.044,
+      0.018,
+    )
+    ball(shoulders, c, s * 0.434, 1.43, -0.02, 0.218, 0.22, 0.247)
+    ball(shoulders, 0xf1ebe0, s * 0.45, 1.46, -0.04, 0.219, 0.065, 0.248)
   }
 
+  bake(shoulders)
   mesh(
     p,
     new T.TorusGeometry(0.39, 0.066, 10, 32),
@@ -408,23 +422,18 @@ export function kart(n, { paint = n, body = 0, tires = 0, style = 0 } = {}) {
       0.279,
     )
     cheek.rotation.z = s * 0.31
-    const eye = group(head, s * 0.304, 0.026, -0.656)
-    eye.rotation.y = -s * 0.38
-    eye.rotation.z = s * 0.22
-    if (n === 5) ball(eye, 0x202026, 0, 0, 0.029, 0.219, 0.197, 0.086)
-    ball(eye, 0x261713, 0, 0, 0, 0.141, 0.085, 0.047)
-    ball(eye, 0xe8ddc3, 0, 0, -0.013, 0.121, 0.064, 0.043)
-    ball(eye, 0x98501b, -s * 0.022, 0, -0.044, 0.066, 0.061, 0.031)
-    ball(eye, 0x111117, -s * 0.023, 0, -0.066, 0.034, 0.057, 0.017)
-    ball(eye, white, 0.011, 0.026, -0.079, 0.014)
-    ball(eye, 0x361f1a, 0, 0.092, 0.002, 0.179, 0.037, 0.052).rotation.z =
-      s * 0.086
+    if (n === 5) {
+      const patch = group(head, s * 0.304, 0.026, -0.656)
+      patch.rotation.y = -s * 0.38
+      patch.rotation.z = s * 0.22
+      ball(patch, 0x202026, 0, 0, 0.044, 0.219, 0.197, 0.075)
+    }
   }
   ball(head, 0xead9c1, 0, -0.19, -0.68, 0.273, 0.188, 0.288)
   ball(head, 0x201918, 0, -0.142, -0.93, 0.127, 0.079, 0.082)
   for (const s of [-1, 1])
     ball(head, 0x09090b, s * 0.058, -0.15, -1, 0.024, 0.018, 0.013)
-  ball(head, 0x3e2622, 0, -0.292, -0.918, 0.135, 0.016, 0.021)
+
   // Racing goggles
   const goggles = group(head, 0, 0.412, 0)
   goggles.rotation.x = 0.2
@@ -466,7 +475,7 @@ export function kart(n, { paint = n, body = 0, tires = 0, style = 0 } = {}) {
     color.setXYZ(j, color.getX(j) * k, color.getY(j) * k, color.getZ(j) * k)
   }
 
-  ball(head, 0x260f0e, 0, -0.302, -0.915, 0.115, 0.022, 0.021).name = 'mouth'
+  rigFace(head, n, ball, group)
   const plate = mesh(
     root,
     new T.PlaneGeometry(0.58, 0.32),

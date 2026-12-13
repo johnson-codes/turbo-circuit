@@ -14,6 +14,7 @@ Use Node.js 22.12+ and a browser with WebGL 2. From this directory run `npm ci` 
 | A / D or left / right | Steer across the racing line |
 | Space or Shift while steering | Charge a drift, release at 25% or higher for turbo |
 | E | Use a pickup or flip midair for a landing boost |
+| Hold Q | Glance over your shoulder toward the closest rival without changing course |
 | T or the Taunt button | Cycle through the driver’s voiced trash talk |
 | Esc or P | Pause / resume or skip the highlights |
 | Enter | Start from the title screen |
@@ -29,6 +30,7 @@ Standings freeze when you cross the line, with remaining distances for racers st
 - `world.js`, `fans.js` and `environment.js` build the track, vehicles, crowd, lighting, weather and landscape with Three.js.
 - `main.js` handles the simulation, camera, controls and UI. `garage.js` handles vehicle customization.
 - `replay.js` samples driver positions, rotations and track objects at approximately 20 Hz and selects highlight clips.
+- `expression.js` animates glances, blinks, dialogue, smirks and impact reactions. The in-race portrait and highlights use the same facial poses.
 - `effects.js` handles exhaust flames, speed streaks and the impact camera.
 - `audio.js` synthesizes the soundtrack, engines, crowd and effects with Web Audio. `show.js` handles voice cues and confetti.
 - The 96 dialogue clips in `public/voices` were synthesized locally using Kokoro-82M v1.0 via kokoro-js and encoded with FFmpeg. Their captions are in `lines.json`. No speech engine or model download is needed during play.

@@ -1,3 +1,4 @@
+import { reaction } from './expression.js'
 import lines from './lines.json'
 import { names } from './world.js'
 import * as audio from './audio.js'
@@ -10,7 +11,6 @@ let pieces = [],
   speaker = null,
   last = -20
 export function hush() {
-  if (speaker) speaker.scale.y = 0.022
   speaker = null
   audio.silence()
   talk.hidden = true
@@ -25,7 +25,8 @@ export function say(r, cue, clock, force = false) {
   expires = clock + Math.max(2.25, line.length * 0.07)
   talk.hidden = false
   talk.textContent = (r.alias || r.name) + '   “' + line + '”'
-  speaker = r.head.getObjectByName('mouth')
+  speaker = r
+  reaction(r.head, cue, clock, r.lookSide || 1)
   audio.speak(driver, cue)
 }
 export function celebrate() {
@@ -60,12 +61,10 @@ export function clearShow() {
   hush()
 }
 export function show(dt, t) {
-  if (t > expires && speaker) {
-    speaker.scale.y = 0.022
+  if (t > expires) {
     speaker = null
+    talk.hidden = true
   }
-  if (t > expires) talk.hidden = true
-  if (speaker) speaker.scale.y = 0.022 + 0.06 * audio.mouthOpen()
   if (canvas.hidden) return
   c.clearRect(0, 0, canvas.width, canvas.height)
   for (const p of pieces) {
@@ -85,4 +84,8 @@ export function show(dt, t) {
     c.restore()
   }
   if (pieces[0].life > 7) canvas.hidden = true
+}
+
+export function speaking() {
+  return speaker
 }

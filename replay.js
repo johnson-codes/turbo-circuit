@@ -1,3 +1,4 @@
+import { snapshot, pose } from './expression.js'
 import { camera, put, frame } from './world.js'
 import * as audio from './audio.js'
 const $ = (s) => document.querySelector(s)
@@ -39,6 +40,7 @@ export function capture(t, racers, props, boost) {
       r.root.rotation.z,
       !r.finish || !r.i,
       ...r.root.position.toArray(),
+      ...snapshot(r.head),
     ]),
     items: props.map((p) => p.g.visible),
   })
@@ -96,6 +98,10 @@ export function play(dt) {
   const mix = (i, k) => a.cars[i][k] + (b.cars[i][k] - a.cars[i][k]) * f
   for (let i = 0; i < actors.length; i++) {
     const { root, shade } = actors[i]
+    pose(
+      actors[i].head,
+      snapshot(actors[i].head).map((_, k) => mix(i, k + 11)),
+    )
     root.visible = shade.visible = b.cars[i][7]
     for (const wheel of actors[i].wheels) wheel.rotation.x = -mix(i, 0) / 0.43
     root.position.set(mix(i, 8), mix(i, 9), mix(i, 10))

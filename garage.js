@@ -1,3 +1,4 @@
+import { reaction } from './expression.js'
 import * as T from 'three'
 import { frame, scene, renderer, names, paints, kart } from './world.js'
 import * as audio from './audio.js'
@@ -66,7 +67,7 @@ function portraits(models) {
   target.dispose()
 }
 
-export function garage(racers, bubble, title, home, start) {
+export function garage(racers, bubble, title, home, start, now) {
   const originals = racers.map(({ root, head, shade, name, wheels }) => ({
     root,
     head,
@@ -190,7 +191,10 @@ export function garage(racers, bubble, title, home, start) {
     persist()
     audio.note(420, 0.125, 840, 0, 0.14)
     preview()
-    if (driver !== undefined) audio.speak(settings.driver, 'taunt1')
+    if (driver !== undefined) {
+      audio.speak(settings.driver, 'taunt1')
+      reaction(racers[0].head, 'taunt1', now())
+    }
   }
   const canvas = renderer.domElement
   canvas.addEventListener('pointerdown', (e) => {
@@ -209,8 +213,6 @@ export function garage(racers, bubble, title, home, start) {
     if (panel.hidden) return
     racers[1].root.visible = racers[1].shade.visible = false
     racers[0].root.rotation.y = rotation - 1.02 + baseAngle
-    racers[0].head.getObjectByName('mouth').scale.y =
-      0.022 + 0.06 * audio.mouthOpen()
   }
 }
 
